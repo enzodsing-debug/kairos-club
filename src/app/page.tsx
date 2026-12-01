@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CalendarDays, MapPin, Smartphone } from "lucide-react";
+import { PrizeCarousel } from "@/components/prize-carousel";
 
 const actions = [
   { title: "Reservá tu turno", subtitle: "Elegí sucursal, barbero y horario.", href: "/turnos", icon: CalendarDays },
@@ -14,16 +15,17 @@ export default function Home() {
       <div className="hero">
         <div className="hero-copy">
           <p className="eyebrow"><span /> El club de Kairos Barbería</p>
-          <h1 id="landing-title">Tu estilo.<br /><em>Tu club.</em></h1>
-          <p>Sumate a Kairos Club y participá del sorteo de diciembre. Tres premios, una participación por socio registrado.</p>
+          <h1 id="landing-title">Sorteo<br /><em>fin de año.</em></h1>
+          <p>Participá del gran sorteo Kairos. Es fácil: realizate un servicio en cualquiera de nuestras tres sucursales y registrate en Kairos Club.</p>
+          <p className="hero-detail">Mientras más servicios tengas realizados en Kairos Barbería, más chances tenés de ganar.</p>
           <div className="hero-actions">
             <Link href="/registro" className="button primary">Registrarme para participar <ArrowUpRight size={18} aria-hidden /></Link>
             <Link href="/sorteo" className="button outline">Ver premios</Link>
-            <Link href="/servicios" className="button outline">Explorar servicios</Link>
           </div>
         </div>
-        <div className="hero-photo"><Image src="/barberia.webp" alt="" fill preload sizes="(max-width: 750px) 100vw, 58vw" /></div>
+        <div className="hero-prizes"><p className="eyebrow">Premios</p><PrizeCarousel /></div>
       </div>
+      <p className="draw-disclaimer">Se sortea el 29 de diciembre. Se anunciará en nuestras redes sociales.</p>
     </section>
     <section className="container home-actions" aria-label="Explorá Kairos">
       {actions.map(({ title, subtitle, href, icon: Icon }) => <Link className="action-card" href={href} key={href}>
