@@ -2,7 +2,9 @@
   "name": "kairos-club",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
     "build": "prisma generate && next build",
@@ -31,7 +33,9 @@
     "zod": "^4.3.0"
   },
   "overrides": {
-    "@prisma/config": { "effect": "3.22.5" }
+    "@prisma/config": {
+      "effect": "3.22.5"
+    }
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
@@ -43,7 +47,7 @@
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.2.0",
     "prisma": "7.10.1",
-    "tailwindcss": "^4.21.0",
+    "tailwindcss": "^4.2.0",
     "tsx": "^4.21.0",
     "typescript": "~5.9.0"
   }
