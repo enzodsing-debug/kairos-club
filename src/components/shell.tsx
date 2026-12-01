@@ -1,0 +1,38 @@
+import Link from "next/link";
+import { CalendarDays, House, MapPin, Scissors, UserRound } from "lucide-react";
+
+export function Wordmark() {
+  return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">KAIROS<span>CLUB</span></Link>;
+}
+
+export function Shell({ children }: { children: React.ReactNode }) {
+  const links = [
+    { href: "/", title: "Inicio", icon: House },
+    { href: "/servicios", title: "Servicios", icon: Scissors },
+    { href: "/turnos", title: "Turnos", icon: CalendarDays },
+    { href: "/sucursales", title: "Sucursales", icon: MapPin },
+    { href: "/club", title: "Mi cuenta", icon: UserRound }
+  ];
+  return <>
+    <a href="#contenido" className="skip">Saltar al contenido</a>
+    <header className="header"><div className="container header-inner">
+      <Wordmark />
+      <nav className="desktop-nav" aria-label="Navegación principal">
+        {links.slice(1, 4).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
+        <Link href="/barberos">Barberos</Link>
+      </nav>
+      <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /> Mi cuenta</Link>
+    </div></header>
+    <main id="contenido">{children}</main>
+    <footer className="footer"><div className="container footer-inner">
+      <Wordmark /><p>Kairos Barbería · Buenos Aires</p><Link href="/instalar">Instalá la app</Link>
+    </div></footer>
+    <nav className="mobile-nav" aria-label="Navegación principal">
+      {links.filter((link) => link.href !== "/servicios").map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden />{title}</Link>)}
+    </nav>
+  </>;
+}
+
+export function PageHeading({ kicker, title, children }: { kicker: string; title: string; children?: React.ReactNode }) {
+  return <header className="page-heading"><p className="eyebrow">{kicker}</p><h1>{title}</h1>{children}</header>;
+}

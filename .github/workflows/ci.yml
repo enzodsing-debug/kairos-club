@@ -1,0 +1,45 @@
+name: Kairos Club CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kairos_club_test
+          POSTGRES_USER: kairos
+          POSTGRES_PASSWORD: kairos_ci
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U kairos -d kairos_club_test"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://kairos:kairos_ci@127.0.0.1:55432/kairos_club_test?schema=public
+      APP_URL: http://127.0.0.1:3000
+      KAIROS_SEED_DEMO: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm audit --audit-level=high

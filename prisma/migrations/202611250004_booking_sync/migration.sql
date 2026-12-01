@@ -1,0 +1,3 @@
+CREATE TYPE "BookingSyncState" AS ENUM ('PENDING', 'SYNCED');
+ALTER TABLE "Booking" ADD COLUMN "syncState" "BookingSyncState" NOT NULL DEFAULT 'PENDING';
+ALTER TABLE "Booking" ADD COLUMN "syncedAt" TIMESTAMP(3);

@@ -1,0 +1,19 @@
+name: kairos-club
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kairos_club
+      POSTGRES_USER: kairos
+      POSTGRES_PASSWORD: kairos_local
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kairos -d kairos_club"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  pgdata:

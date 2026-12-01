@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { PageHeading } from "@/components/shell";
+import { db } from "@/lib/db";
+import { availableSlots, bookingDates, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
+import { reserve } from "@/app/turnos/actions";
+
+export const dynamic = "force-dynamic";
+
+export default async function Calendar({ params, searchParams }: { params: Promise<{ barberId: string }>; searchParams: Promise<{ fecha?: string; error?: string }> }) {
+  const { barberId } = await params;
+  const query = await searchParams;
+  const barber = await db.barber.findFirst({ where: { id: barberId, active: true, branch: { slug: "los-troncos", active: true } } });
+  if (!barber) notFound();
+  const dates = bookingDates();
+  const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0];
+  const occupied = await db.booking.findMany({ where: { barberId, localDate: dateAtUtc(date)!, status: "CONFIRMED" }, select: { startMinutes: true } });
+  const slots = availableSlots(date, occupied.map((booking) => booking.startMinutes));
+  return <section className="container page"><PageHeading kicker="Los Troncos" title={`Turno con ${barber.name}`}><p>Elegí un día y horario. Cada turno dura 30 minutos.</p></PageHeading>
+    <Link href="/turnos/los-troncos">← Cambiar barbero</Link>
+    <div className="stack panel"><h2>Elegí el día</h2><div className="date-grid">{dates.map((item) => <Link className={`date-chip ${item === date ? "selected" : ""}`} href={`/turnos/los-troncos/${barberId}?fecha=${item}`} key={item}>
+      {new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(dateAtUtc(item)!)}
+    </Link>)}</div>
+    {query.error && <p role="alert">Ese horario ya no está disponible. Elegí otro.</p>}
+    <h2>Horarios disponibles</h2>
+    {!openingWindow(date) ? <p>Domingos cerrado.</p> : slots.length === 0 ? <p>No quedan horarios disponibles este día.</p> : <div className="slot-grid">{slots.map((minutes) => <form action={reserve} key={minutes}>
+      <input type="hidden" name="barberId" value={barberId} /><input type="hidden" name="date" value={date} /><input type="hidden" name="minutes" value={minutes} />
+      <button className="button outline" type="submit">{formatMinutes(minutes)}</button>
+    </form>)}</div>}
+    <p className="muted">Para confirmar, iniciá sesión o registrate gratis. Tu turno se guardará en Kairos Club.</p></div>
+  </section>;
+}

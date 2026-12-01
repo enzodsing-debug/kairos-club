@@ -1,0 +1,9 @@
+import { SignIn } from "@/components/sign-in";
+export const dynamic = "force-dynamic";
+
+export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const { alta, cambio, verificado } = await searchParams;
+  const notice = alta === "1" ? "Ingresá con tu email y contraseña. Si configuramos verificación, vas a recibir un enlace." :
+    cambio === "1" ? "Se actualizó tu contraseña. Ya podés ingresar." : verificado === "1" ? "Tu email quedó verificado." : undefined;
+  return <SignIn notice={notice} />;
+}

@@ -1,0 +1,18 @@
+import Link from "next/link";
+import { login, loginAdmin } from "@/app/account-actions";
+import { ActionForm, Field } from "@/components/forms";
+import { PageHeading } from "@/components/shell";
+import { mailConfig } from "@/lib/mail";
+
+export function SignIn({ admin = false, notice }: { admin?: boolean; notice?: string }) {
+  return <section className="container page narrow">
+    <PageHeading kicker={admin ? "Personal autorizado" : "Tu cuenta"} title={admin ? "Acceso administrativo" : "Ingresá al club"} />
+    {notice && <p className="notice" role="status">{notice}</p>}
+    <ActionForm className="panel" action={admin ? loginAdmin : login} submit="Ingresar">
+      <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
+      <Field label="Contraseña" name="password" type="password" autoComplete="current-password" required maxLength={128} />
+    </ActionForm>
+    {mailConfig() && <p><Link href="/recuperar">Olvidé mi contraseña</Link></p>}
+    {!admin && <p>¿Todavía no sos miembro? <Link href="/registro">Creá tu cuenta</Link></p>}
+  </section>;
+}

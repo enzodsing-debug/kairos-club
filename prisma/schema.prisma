@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum TokenPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+model User {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  passwordHash    String
+  role            Role           @default(CUSTOMER)
+  active          Boolean        @default(true)
+  demo            Boolean        @default(false)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime       @default(now())
+  profile         Profile?
+  sessions        Session[]
+  authTokens      AuthToken[]
+  auditLogs       AuditLog[]
+  bookings        Booking[]
+  memberSyncState BookingSyncState @default(PENDING)
+  memberSyncedAt   DateTime?
+}
+
+model Profile {
+  userId            String   @id
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName         String
+  lastName          String
+  phone             String?
+  birthDate         DateTime? @db.Date
+  preferredBranchId String?
+  preferredBranch   Branch?  @relation(fields: [preferredBranchId], references: [id], onDelete: SetNull)
+  favoriteBarberId  String?
+  favoriteBarber    Barber?   @relation(fields: [favoriteBarberId], references: [id], onDelete: SetNull)
+  legalVersion      String
+  legalAcceptedAt   DateTime
+  promotionalConsentAt DateTime?
+  updatedAt         DateTime @updatedAt
+
+  @@index([preferredBranchId])
+  @@index([favoriteBarberId])
+}
+
+model Session {
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model AuthToken {
+  tokenHash String       @id
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   TokenPurpose
+  expiresAt DateTime
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+}
+
+model RateLimit {
+  key       String
+  bucket    DateTime
+  count     Int      @default(1)
+
+  @@id([key, bucket])
+  @@index([bucket])
+}
+
+model Branch {
+  id          String          @id @default(cuid())
+  controlId   String?         @unique
+  slug        String          @unique
+  name        String
+  description String?
+  address     String?
+  openingHours String?
+  phone       String?
+  mapsUrl     String?
+  reviewUrl   String?
+  photoUrl    String?
+  active      Boolean         @default(false)
+  displayOrder Int            @default(0)
+  profiles    Profile[]
+  services    BranchService[]
+  barbers     Barber[]
+  bookings    Booking[]
+}
+
+model Barber {
+  id           String    @id @default(cuid())
+  controlId    String?   @unique
+  slug         String    @unique
+  name         String
+  bio          String?
+  photoUrl     String?
+  specialties  String[]  @default([])
+  portfolioUrls String[] @default([])
+  branchId     String
+  branch       Branch    @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  active       Boolean   @default(false)
+  displayOrder Int       @default(0)
+  fans         Profile[]
+  bookings     Booking[]
+
+  @@index([branchId, active, displayOrder])
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  name         String
+  displayOrder Int       @default(0)
+  services     Service[]
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  name             String
+  categoryId       String
+  category         Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  description      String?
+  coverUrl         String?
+  galleryUrls      String[]        @default([])
+  variant          String?
+  active           Boolean         @default(false)
+  bookingAvailable Boolean         @default(false)
+  displayOrder     Int             @default(0)
+  branches         BranchService[]
+
+  @@index([categoryId, displayOrder])
+}
+
+model BranchService {
+  serviceId       String
+  branchId        String
+  service         Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  branch          Branch    @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  active          Boolean   @default(true)
+  durationMinutes Int?
+  priceMinor      Int?
+  promoPriceMinor Int?
+  promoStartsAt   DateTime?
+  promoEndsAt     DateTime?
+  promoTerms      String?
+  bookingEnabled  Boolean   @default(false)
+
+  @@id([serviceId, branchId])
+  @@index([branchId, active])
+}
+
+model CatalogSettings {
+  id         String @id
+  priceLabel String @default("Consultar precio")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action    String
+  subjectId String
+  createdAt DateTime @default(now())
+
+  @@index([subjectId, createdAt])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum BookingSyncState {
+  PENDING
+  SYNCED
+}
+
+model Booking {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branchId     String
+  branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  barberId     String
+  barber       Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  localDate    DateTime      @db.Date
+  startMinutes Int
+  status       BookingStatus @default(CONFIRMED)
+  createdAt    DateTime      @default(now())
+  cancelledAt  DateTime?
+  syncState    BookingSyncState @default(PENDING)
+  syncedAt     DateTime?
+
+  @@index([barberId, localDate, status])
+  @@index([userId, localDate])
+}

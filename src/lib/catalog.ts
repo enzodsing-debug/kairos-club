@@ -1,0 +1,23 @@
+import { db } from "./db";
+
+export function publicBranches() {
+  return db.branch.findMany({ where: { active: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] });
+}
+export function branchOptions() {
+  return db.branch.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { displayOrder: "asc" } });
+}
+export function publicCatalog() {
+  return db.category.findMany({
+    where: { services: { some: { active: true } } },
+    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+    include: { services: { where: { active: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
+      include: { branches: { where: { active: true, branch: { active: true } }, select: { branchId: true } } } } }
+  });
+}
+export function publicService(slug: string) {
+  return db.service.findUnique({
+    where: { slug, active: true },
+    include: { category: true, branches: { where: { active: true, branch: { active: true } },
+      include: { branch: true }, orderBy: { branch: { displayOrder: "asc" } } } }
+  });
+}
