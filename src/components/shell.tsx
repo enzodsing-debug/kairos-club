@@ -25,7 +25,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     </div></header>
     <main id="contenido">{children}</main>
     <footer className="footer"><div className="container footer-inner">
-      <Wordmark /><p>Kairos Barbería · Buenos Aires</p><Link href="/instalar">Instalá la app</Link>
+      <p>Kairos Barbería · Buenos Aires</p><Link href="/instalar">Instalá la app</Link>
     </div></footer>
     <nav className="mobile-nav" aria-label="Navegación principal">
       {links.filter((link) => link.href !== "/servicios").map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden />{title}</Link>)}
