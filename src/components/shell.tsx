@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { CalendarDays, House, MapPin, Scissors, UserRound } from "lucide-react";
 
 export function Wordmark() {
-  return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">KAIROS<span>CLUB</span></Link>;
+  return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">
+    <Image src="/kairos-club.png" alt="Kairos Club" width={112} height={112} priority />
+  </Link>;
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
