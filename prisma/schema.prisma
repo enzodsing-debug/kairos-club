@@ -31,6 +31,7 @@ model User {
   authTokens      AuthToken[]
   auditLogs       AuditLog[]
   bookings        Booking[]
+  serviceHistory  ServiceHistory[]
   memberSyncState BookingSyncState @default(PENDING)
   memberSyncedAt   DateTime?
 }
@@ -213,4 +214,20 @@ model Booking {
 
   @@index([barberId, localDate, status])
   @@index([userId, localDate])
+}
+
+model ServiceHistory {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sourceSaleId  String   @unique
+  serviceName   String
+  quantity      Int      @default(1)
+  branchId      String
+  branchName    String
+  barberName    String?
+  performedAt   DateTime @db.Date
+  createdAt     DateTime @default(now())
+
+  @@index([userId, performedAt])
 }
