@@ -173,6 +173,14 @@ h3 { font-size: 1rem; font-weight: 700; }
 .disclosure > summary { cursor: pointer; font-weight: 700; padding-block: .25rem; }
 .disclosure > summary small { color: var(--muted); font-weight: 400; margin-left: .5rem; }
 .disclosure[open] > :not(summary) { margin-top: 1rem; }
+.month-tabs { display: flex; flex-wrap: wrap; gap: .55rem; }
+.month-tabs button { border: 1px solid var(--border); border-radius: 999px; background: var(--panel); color: var(--paper); padding: .65rem 1rem; text-transform: capitalize; cursor: pointer; }
+.month-tabs button.active, .month-tabs button:hover { border-color: var(--accent); color: var(--accent); background: rgba(213,255,64,.1); }
+.service-history-summary { display: flex; align-items: baseline; gap: .65rem; padding: 1rem 1.15rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--panel); }
+.service-history-summary strong { color: var(--accent); font: 700 2rem/1 var(--display); }
+.service-history-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.service-history-row p { margin: .25rem 0 0; color: var(--muted); }
+.service-history-row time { color: var(--muted); text-transform: capitalize; white-space: nowrap; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 56% 44%; }
@@ -209,5 +217,3 @@ h3 { font-size: 1rem; font-weight: 700; }
   .stat { font-size: .78rem; }
 }
 @media (max-width: 390px) { .field-pair { grid-template-columns: 1fr; } }
-
-/* Public prize gallery layout refresh */
