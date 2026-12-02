@@ -220,14 +220,20 @@ model ServiceHistory {
   id            String   @id @default(cuid())
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
-  sourceSaleId  String   @unique
-  serviceName   String
-  quantity      Int      @default(1)
-  branchId      String
-  branchName    String
-  barberName    String?
-  performedAt   DateTime @db.Date
-  createdAt     DateTime @default(now())
+  sourceSaleId     String   @unique
+  transactionNumber String?
+  serviceName      String
+  kind             String   @default("SERVICE")
+  quantity         Int      @default(1)
+  branchId         String
+  branchName       String
+  barberName       String?
+  performedAt      DateTime @db.Date
+  performedTime    String?
+  productName      String?
+  productQuantity  Int      @default(0)
+  paymentMethod    String?
+  createdAt        DateTime @default(now())
 
   @@index([userId, performedAt])
 }
