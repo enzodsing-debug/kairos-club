@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 const prizes = [
-  { title: "iPhone 15", label: "Primer premio", image: "/premio-iphone15.png", tone: "lime" },
-  { title: "Bici rodado 29", label: "Segundo premio", image: "/premio-bici-r29.png", tone: "cream" },
-  { title: "6 meses de cortes gratis", label: "Tercer premio", image: "/premio-cortes.png", tone: "dark" }
+  { title: "iPhone 15", label: "Primer premio", image: "/premio-iphone15.jpg" },
+  { title: "Bici rodado 29", label: "Segundo premio", image: "/premio-bici-r29.jpg" },
+  { title: "6 meses de cortes gratis", label: "Tercer premio", image: "/premio-cortes.jpg" }
 ] as const;
 
 export function PrizeCarousel() {
@@ -16,9 +16,9 @@ export function PrizeCarousel() {
   const move = (direction: number) => setActive((current) => (current + direction + prizes.length) % prizes.length);
 
   return <div className="prize-carousel" aria-roledescription="carrusel" aria-label="Premios del sorteo">
-    <div className={`prize-art ${prize.tone}`}>
+    <div className="prize-art">
       <span className="prize-number">{String(active + 1).padStart(2, "0")}</span>
-      <Image src={prize.image} alt={prize.title} fill sizes="(max-width: 750px) 90vw, 42vw" priority={active === 0} />
+      <Image key={prize.image} src={prize.image} alt={prize.title} fill sizes="(max-width: 750px) 100vw, 52vw" priority={active === 0} />
       <strong>{prize.title}</strong>
     </div>
     <div className="prize-meta">
