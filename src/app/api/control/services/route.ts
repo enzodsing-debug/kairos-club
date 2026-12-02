@@ -16,8 +16,11 @@ type IncomingService = {
   paymentMethod?: string;
   services: Array<{ name: string; quantity?: number }>;
   product?: IncomingProduct | null;
-  status: "CONFIRMED";
+  status: "CONFIRMED" | "CANCELLED";
+  testOnly?: boolean;
 };
+
+const TEST_MEMBER_EMAILS = new Set(["lopezbazan6@gmail.com", "__probe__@example.invalid"]);
 
 function unauthorized(request: Request) {
   const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
@@ -29,14 +32,7 @@ export async function POST(request: Request) {
   if (unauthorized(request)) return Response.json({ error: "No autorizado" }, { status: 401 });
   let payload: IncomingService;
   try { payload = await request.json() as IncomingService; } catch { return Response.json({ error: "JSON inválido" }, { status: 400 }); }
-  if (!payload?.saleId || !payload.operationalDate || !payload.branchId || !payload.branchName || payload.status !== "CONFIRMED" || !Array.isArray(payload.services) || !payload.services.length) {
-    return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
-  }
-  if (
-    !/^\d{4}-\d{2}-\d{2}$/.test(payload.operationalDate) ||
-    payload.services.some((service) => !service.name?.trim() || !Number.isInteger(service.quantity ?? 1) || (service.quantity ?? 1) < 1 || (service.quantity ?? 1) > 20) ||
-    (payload.product && (!payload.product.name?.trim() || !Number.isInteger(payload.product.quantity ?? 1) || (payload.product.quantity ?? 1) < 1 || (payload.product.quantity ?? 1) > 20))
-  ) return Response.json({ error: "Datos de servicio inválidos" }, { status: 400 });
+  if (!payload?.saleId || !["CONFIRMED", "CANCELLED"].includes(payload.status)) return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
 
   const user = payload.clubMemberId
     ? await db.user.findFirst({ where: { id: payload.clubMemberId, role: "CUSTOMER", active: true } })
@@ -44,6 +40,24 @@ export async function POST(request: Request) {
       ? await db.user.findFirst({ where: { email: payload.email.trim().toLowerCase(), role: "CUSTOMER", active: true } })
       : null;
   if (!user) return Response.json({ error: "Socio de Kairos Club no encontrado" }, { status: 404 });
+
+  if (payload.status === "CANCELLED") {
+    const isTestMember = user.demo || TEST_MEMBER_EMAILS.has(user.email.toLowerCase());
+    if (payload.testOnly !== true || !isTestMember) return Response.json({ error: "Las bajas automáticas solo están habilitadas para cuentas de prueba autorizadas." }, { status: 403 });
+    const deleted = await db.serviceHistory.deleteMany({
+      where: { userId: user.id, sourceSaleId: { startsWith: `${payload.saleId}:` } },
+    });
+    return Response.json({ ok: true, userId: user.id, deletedCount: deleted.count }, { headers: { "cache-control": "no-store" } });
+  }
+
+  if (!payload.operationalDate || !payload.branchId || !payload.branchName || !Array.isArray(payload.services) || !payload.services.length) {
+    return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
+  }
+  if (
+    !/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.operationalDate) ||
+    payload.services.some((service) => !service.name?.trim() || !Number.isInteger(service.quantity ?? 1) || (service.quantity ?? 1) < 1 || (service.quantity ?? 1) > 20) ||
+    (payload.product && (!payload.product.name?.trim() || !Number.isInteger(payload.product.quantity ?? 1) || (payload.product.quantity ?? 1) < 1 || (payload.product.quantity ?? 1) > 20))
+  ) return Response.json({ error: "Datos de servicio inválidos" }, { status: 400 });
 
   const eventDate = payload.createdAt ? new Date(payload.createdAt) : null;
   const performedTime = eventDate && !Number.isNaN(eventDate.getTime()) ? eventDate.toISOString().slice(11, 19) : null;
