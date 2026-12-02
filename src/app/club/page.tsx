@@ -38,6 +38,7 @@ export default async function Club() {
         {booking.status === "CONFIRMED" && booking.localDate >= dateAtUtc(localToday())! && <form action={cancelBooking}><input type="hidden" name="id" value={booking.id} /><button className="button outline" type="submit">Cancelar</button></form>}
       </article>)}
     </section>
+    <section className="stack" id="historial-servicios"><h2>Historial de mis servicios</h2><p className="panel">Todavía no tenés servicios realizados registrados.</p></section>
     {!emailVerifiedAt && mailConfig() && <ActionForm className="panel" action={requestVerification} submit="Reenviar enlace">
       <p>Revisá tu bandeja para verificar tu email.</p><input type="hidden" name="email" value={email} />
     </ActionForm>}
