@@ -113,6 +113,13 @@ h3 { font-size: 1rem; font-weight: 700; }
 .draw-banner-prize::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,10,8,.02), rgba(8,10,8,.68)); pointer-events: none; }
 .draw-banner-prize img { object-fit: cover; object-position: center; }
 .draw-banner-prize > span { position: absolute; z-index: 1; top: .5rem; left: .55rem; display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; color: var(--ink); background: var(--accent); font: 700 .75rem/1 var(--display); }
+.draw-prizes-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.draw-prize-card { min-width: 0; display: grid; gap: .65rem; }
+.draw-prize-image { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--border); border-radius: 1rem; background: #101410; }
+.draw-prize-image::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(8,10,8,.55)); pointer-events: none; }
+.draw-prize-image img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
+.draw-prize-image span { position: absolute; z-index: 1; top: .6rem; left: .6rem; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; color: var(--ink); background: var(--accent); font-weight: 700; }
+.draw-prize-card h2 { font-family: var(--body); font-size: 1rem; line-height: 1.25; }
 .catalog-group { display: grid; gap: .75rem; scroll-margin-top: 1rem; }
 .catalog-photo { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .5rem; }
 .branches-grid { gap: 1.25rem; }
@@ -196,6 +203,8 @@ h3 { font-size: 1rem; font-weight: 700; }
   .draw-banner-copy h2 { max-width: 33ch; }
   .draw-banner-prizes { min-height: 100px; }
   .draw-banner-prize { min-height: 100px; }
+  .draw-prizes-grid { gap: .55rem; }
+  .draw-prize-card h2 { font-size: .88rem; }
   .admin > .grid-three { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .stat { font-size: .78rem; }
 }
