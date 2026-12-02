@@ -1,0 +1,23 @@
+"use client";
+
+import { useMemo, useState } from "react";
+
+type RecordItem = { id: string; serviceName: string; quantity: number; branchName: string; barberName: string | null; performedAt: string };
+
+const monthLabel = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" });
+const dateLabel = new Intl.DateTimeFormat("es-AR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+export function ServiceHistory({ records }: { records: RecordItem[] }) {
+  const months = useMemo(() => [...new Set(records.map((record) => record.performedAt.slice(0, 7)))], [records]);
+  const [selectedMonth, setSelectedMonth] = useState(months[0] ?? "");
+  const monthRecords = records.filter((record) => record.performedAt.startsWith(selectedMonth));
+  const totalServices = monthRecords.reduce((total, record) => total + record.quantity, 0);
+  return <section className="stack" id="historial-servicios">
+    <div><h2>Historial de mis servicios</h2><p className="muted">Tus servicios aparecen cuando la caja confirma el cobro.</p></div>
+    {!records.length ? <p className="panel">Todavía no tenés servicios realizados registrados.</p> : <>
+      <div className="month-tabs" role="tablist" aria-label="Meses con servicios">{months.map((month) => <button key={month} type="button" className={selectedMonth === month ? "active" : ""} onClick={() => setSelectedMonth(month)}>{monthLabel.format(new Date(`${month}-01T00:00:00Z`))}</button>)}</div>
+      <div className="service-history-summary"><strong>{totalServices}</strong><span>{totalServices === 1 ? "servicio" : "servicios"} en {selectedMonth ? monthLabel.format(new Date(`${selectedMonth}-01T00:00:00Z`)) : "el mes"}</span></div>
+      <div className="stack">{monthRecords.map((record) => <article className="panel service-history-row" key={record.id}><div><strong>{record.quantity > 1 ? `${record.quantity} × ` : ""}{record.serviceName}</strong><p>{record.branchName}{record.barberName ? ` · ${record.barberName}` : ""}</p></div><time dateTime={record.performedAt}>{dateLabel.format(new Date(`${record.performedAt}T00:00:00Z`))}</time></article>)}</div>
+    </>}
+  </section>;
+}
