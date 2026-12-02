@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, House, MapPin, Scissors, UserRound } from "lucide-react";
+import { currentUser } from "@/lib/session";
 
 export function Wordmark() {
   return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">
@@ -8,13 +9,15 @@ export function Wordmark() {
   </Link>;
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export async function Shell({ children }: { children: React.ReactNode }) {
+  const user = await currentUser();
+  const accountTitle = user?.profile?.firstName?.trim() || "Mi cuenta";
   const links = [
     { href: "/", title: "Inicio", icon: House },
     { href: "/servicios", title: "Servicios", icon: Scissors },
     { href: "/turnos", title: "Turnos", icon: CalendarDays },
     { href: "/sucursales", title: "Sucursales", icon: MapPin },
-    { href: "/club", title: "Mi cuenta", icon: UserRound }
+    { href: "/club", title: accountTitle, icon: UserRound }
   ];
   return <>
     <a href="#contenido" className="skip">Saltar al contenido</a>
@@ -24,7 +27,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {links.slice(1, 4).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
         <Link href="/barberos">Barberos</Link>
       </nav>
-      <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /> Mi cuenta</Link>
+      <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /> {accountTitle}</Link>
     </div></header>
     <main id="contenido">{children}</main>
     <footer className="footer"><div className="container footer-inner">
