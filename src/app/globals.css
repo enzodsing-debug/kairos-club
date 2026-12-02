@@ -61,6 +61,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .prize-carousel { position: relative; width: 100%; height: 100%; min-height: 600px; overflow: hidden; }
 .prize-art { position: absolute; inset: 0; overflow: hidden; color: var(--paper); background: #101410; }
 .prize-art img { object-fit: cover; object-position: center; }
+.prize-image-reveal { animation: prize-image-reveal 700ms cubic-bezier(.22, .75, .25, 1) both; }
 .prize-art::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(8,10,8,.78), rgba(8,10,8,0) 40%); pointer-events: none; }
 .prize-art strong { position: absolute; z-index: 2; left: 1.5rem; right: 1.5rem; bottom: 7rem; font: 700 clamp(1.5rem, 3vw, 2.3rem)/1.1 var(--display); text-shadow: 0 2px 14px rgba(0,0,0,.5); }
 .prize-number { position: absolute; z-index: 2; right: 1.5rem; top: 2rem; font: 700 1rem/1 var(--display); opacity: .8; }
@@ -76,6 +77,13 @@ h3 { font-size: 1rem; font-weight: 700; }
 .eyebrow span { display: inline-block; width: .42rem; height: .42rem; margin-right: .35rem; border-radius: 50%; background: var(--accent); vertical-align: .11em; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .home-actions { margin-top: 1rem; }
+.reveal { opacity: 0; animation: reveal-up 760ms cubic-bezier(.22, .75, .25, 1) both; animation-delay: var(--reveal-delay, 0ms); }
+.reveal-hero { --reveal-delay: 80ms; }
+.reveal-copy { --reveal-delay: 180ms; }
+.reveal-prizes { --reveal-delay: 300ms; }
+.home-actions .reveal:nth-child(1) { --reveal-delay: 420ms; }
+.home-actions .reveal:nth-child(2) { --reveal-delay: 530ms; }
+.home-actions .reveal:nth-child(3) { --reveal-delay: 640ms; }
 .grid-two, .grid-three, .home-actions { display: grid; gap: 1rem; align-items: stretch; }
 .grid-two { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .grid-three, .home-actions { grid-template-columns: repeat(3, minmax(0,1fr)); }
@@ -104,7 +112,9 @@ h3 { font-size: 1rem; font-weight: 700; }
 .branch-card-content > p { margin: 0; }
 .branch-card-content > a { color: var(--accent); width: fit-content; }
 @keyframes branch-appear { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .branch-card { opacity: 1; animation: none; } }
+@keyframes reveal-up { from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes prize-image-reveal { from { opacity: 0; transform: scale(1.035); filter: brightness(.78) blur(3px); } to { opacity: 1; transform: scale(1); filter: brightness(1) blur(0); } }
+@media (prefers-reduced-motion: reduce) { .branch-card, .reveal, .prize-image-reveal { opacity: 1; animation: none; filter: none; transform: none; } }
 .barber-portfolio { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .barber-portfolio img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
 .preserve-lines { white-space: pre-line; }

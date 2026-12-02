@@ -12,8 +12,8 @@ const actions = [
 export default function Home() {
   return <>
     <section className="container landing" aria-labelledby="landing-title">
-      <div className="hero">
-        <div className="hero-copy">
+      <div className="hero reveal reveal-hero">
+        <div className="hero-copy reveal reveal-copy">
           <p className="eyebrow"><span /> El club de Kairos Barbería</p>
           <h1 id="landing-title">Sorteo<br /><em>fin de año.</em></h1>
           <p>Participá del gran sorteo Kairos. Es fácil: realizate un servicio en cualquiera de nuestras tres sucursales y registrate en Kairos Club.</p>
@@ -23,12 +23,12 @@ export default function Home() {
             <Link href="/sorteo" className="button outline">Ver premios</Link>
           </div>
         </div>
-        <div className="hero-prizes"><p className="eyebrow">Premios</p><PrizeCarousel /></div>
+        <div className="hero-prizes reveal reveal-prizes"><p className="eyebrow">Premios</p><PrizeCarousel /></div>
       </div>
       <p className="draw-disclaimer">Se sortea el 29 de diciembre. Se anunciará en nuestras redes sociales.</p>
     </section>
     <section className="container home-actions" aria-label="Explorá Kairos">
-      {actions.map(({ title, subtitle, href, icon: Icon }) => <Link className="action-card" href={href} key={href}>
+      {actions.map(({ title, subtitle, href, icon: Icon }) => <Link className="action-card reveal" href={href} key={href}>
         <Icon className="accent" size={23} aria-hidden />
         <div><h2>{title}</h2><p>{subtitle}</p></div><ArrowUpRight size={18} className="card-arrow" aria-hidden />
       </Link>)}
