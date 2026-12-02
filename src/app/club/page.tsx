@@ -40,7 +40,7 @@ export default async function Club() {
         {booking.status === "CONFIRMED" && booking.localDate >= dateAtUtc(localToday())! && <form action={cancelBooking}><input type="hidden" name="id" value={booking.id} /><button className="button outline" type="submit">Cancelar</button></form>}
       </article>)}
     </section>
-    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, serviceName: record.serviceName, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10) }))} />
+    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, transactionNumber: record.transactionNumber, serviceName: record.serviceName, kind: record.kind, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10), performedTime: record.performedTime, paymentMethod: record.paymentMethod }))} />
     {!emailVerifiedAt && mailConfig() && <ActionForm className="panel" action={requestVerification} submit="Reenviar enlace">
       <p>Revisá tu bandeja para verificar tu email.</p><input type="hidden" name="email" value={email} />
     </ActionForm>}
