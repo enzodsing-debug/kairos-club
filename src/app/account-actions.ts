@@ -30,7 +30,7 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   const profile = profileSchema.safeParse(profileFields(form));
   const legal = legalEdition();
   if (!legal) return { message: "El registro todavía no está habilitado." };
-  if (!email.success || !password.success || !profile.success || form.get("legal") !== legal.version) return invalid;
+  if (!email.success || !password.success || !profile.success || !profile.data.phone || !profile.data.birthDate || form.get("legal") !== legal.version) return invalid;
   if (!await allowAttempt("register", email.data, 4)) return limited;
   if (!await activeBranch(profile.data.preferredBranchId)) return { message: "Elegí una sucursal disponible." };
   if (!await validFavorite(profile.data.favoriteBarberId, profile.data.preferredBranchId)) return { message: "Elegí un barbero disponible en tu sucursal." };
@@ -114,7 +114,7 @@ export async function verifyEmail(_: FormState, form: FormData): Promise<FormSta
 export async function resetPassword(_: FormState, form: FormData): Promise<FormState> {
   const token = String(form.get("token") ?? "");
   const password = passwordSchema.safeParse(form.get("password"));
-  if (!password.success) return { message: "Elegí una contraseña de al menos 12 caracteres." };
+  if (!password.success) return { message: "Ingresá una contraseña válida." };
   if (!/^[\w-]{43}$/.test(token)) return invalid;
   if (!await allowAttempt("reset-token", token, 5)) return limited;
   if (!await db.authToken.findFirst({ where: { tokenHash: digest(token),
