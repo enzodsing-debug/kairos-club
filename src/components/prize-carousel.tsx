@@ -5,9 +5,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 
 const prizes = [
-  { title: "iPhone 15", label: "Primer premio", image: "/premio-iphone15.jpg" },
-  { title: "Bici rodado 29", label: "Segundo premio", image: "/premio-bici-r29.jpg" },
-  { title: "6 meses de cortes gratis", label: "Tercer premio", image: "/premio-cortes.jpg" }
+  { title: "iPhone 15", label: "Primer premio", image: "/premio-iphone15-vertical.jpg" },
+  { title: "Bici rodado 29", label: "Segundo premio", image: "/premio-bici-r29-vertical.jpg" },
+  { title: "6 meses de cortes gratis", label: "Tercer premio", image: "/premio-cortes-vertical.jpg" }
 ] as const;
 
 export function PrizeCarousel() {
