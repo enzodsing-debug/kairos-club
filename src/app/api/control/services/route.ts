@@ -1,4 +1,3 @@
-import { env } from "cloudflare:workers";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -6,7 +5,7 @@ export const dynamic = "force-dynamic";
 type IncomingService = { saleId: string; clubMemberId?: string; email?: string; operationalDate: string; branchId: string; branchName: string; barberName?: string; services: Array<{ name: string; quantity?: number }>; status: "CONFIRMED" };
 
 function unauthorized(request: Request) {
-  const secret = (env as unknown as Record<string, unknown>).KAIROS_CLUB_SYNC_SECRET;
+  const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
   const authorization = request.headers.get("authorization") ?? "";
   return typeof secret !== "string" || secret.length < 32 || !authorization.startsWith("Bearer ") || authorization.slice(7) !== secret;
 }
