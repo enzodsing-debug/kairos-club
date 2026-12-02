@@ -209,3 +209,5 @@ h3 { font-size: 1rem; font-weight: 700; }
   .stat { font-size: .78rem; }
 }
 @media (max-width: 390px) { .field-pair { grid-template-columns: 1fr; } }
+
+/* Public prize gallery layout refresh */
