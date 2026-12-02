@@ -8,6 +8,7 @@ import { requireCustomer } from "@/lib/session";
 import { db } from "@/lib/db";
 import { dateAtUtc, formatMinutes, localToday } from "@/lib/booking";
 import { cancelBooking } from "@/app/turnos/actions";
+import { DrawBanner } from "@/components/draw-banner";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export default async function Club() {
   const favorite = profile.favoriteBarber?.active ? profile.favoriteBarber.name : null;
   return <section className="container page">
     <PageHeading kicker="Mi club" title={`Hola, ${profile.firstName}.`}><p>{demo ? "Cuenta de demostración" : "Bienvenido a tu espacio en Kairos Club."}</p></PageHeading>
-    {!demo && <p className="panel">Sorteo de diciembre 2026: {memberSyncState === "SYNCED" ? "tu registro está confirmado en Kairos Caja. Participás una vez en el sorteo." : "tu registro todavía se está enviando a Kairos Caja. Volvé a ingresar más tarde para comprobarlo."} <Link href="/sorteo">Ver premios</Link>.</p>}
+    {!demo && <DrawBanner synced={memberSyncState === "SYNCED"} />}
     <div className="grid-two">
       <article className="membership stack"><p className="eyebrow">Membresía Kairos Club</p><h2>{profile.firstName} {profile.lastName}</h2>
         <p>{branch ?? "Sin sucursal preferida"}</p>
