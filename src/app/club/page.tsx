@@ -9,12 +9,14 @@ import { db } from "@/lib/db";
 import { dateAtUtc, formatMinutes, localToday } from "@/lib/booking";
 import { cancelBooking } from "@/app/turnos/actions";
 import { DrawBanner } from "@/components/draw-banner";
+import { ServiceHistory } from "@/components/service-history";
 
 export const dynamic = "force-dynamic";
 
 export default async function Club() {
   const { id, profile, email, emailVerifiedAt, demo, memberSyncState } = await requireCustomer();
   const bookings = await db.booking.findMany({ where: { userId: id }, include: { branch: true, barber: true }, orderBy: [{ localDate: "desc" }, { startMinutes: "desc" }], take: 20 });
+  const serviceHistory = await db.serviceHistory.findMany({ where: { userId: id }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] });
   const branch = profile.preferredBranch?.active ? profile.preferredBranch.name : null;
   const favorite = profile.favoriteBarber?.active ? profile.favoriteBarber.name : null;
   return <section className="container page">
@@ -38,7 +40,7 @@ export default async function Club() {
         {booking.status === "CONFIRMED" && booking.localDate >= dateAtUtc(localToday())! && <form action={cancelBooking}><input type="hidden" name="id" value={booking.id} /><button className="button outline" type="submit">Cancelar</button></form>}
       </article>)}
     </section>
-    <section className="stack" id="historial-servicios"><h2>Historial de mis servicios</h2><p className="panel">Todavía no tenés servicios realizados registrados.</p></section>
+    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, serviceName: record.serviceName, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10) }))} />
     {!emailVerifiedAt && mailConfig() && <ActionForm className="panel" action={requestVerification} submit="Reenviar enlace">
       <p>Revisá tu bandeja para verificar tu email.</p><input type="hidden" name="email" value={email} />
     </ActionForm>}
