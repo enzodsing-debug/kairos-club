@@ -3,7 +3,7 @@ import { z } from "zod";
 export type FormState = { message: string; ok?: boolean };
 const optionalText = (max: number) => z.string().trim().max(max).transform((s) => s || null);
 export const emailSchema = z.email().max(254).transform((email) => email.toLowerCase());
-export const passwordSchema = z.string().min(12).max(128);
+export const passwordSchema = z.string().min(1).max(128);
 const birthDate = z.union([z.literal(""), z.iso.date().refine((date) =>
   date >= "1900-01-01" && date <= new Date().toISOString().slice(0, 10)
 )]).transform((date) => date ? new Date(`${date}T00:00:00.000Z`) : null);
