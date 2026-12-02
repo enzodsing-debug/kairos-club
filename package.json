@@ -16,6 +16,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts",
+    "db:seed-los-troncos": "node --env-file-if-exists=.env --import tsx prisma/seed-los-troncos.ts",
     "db:admin": "node --env-file-if-exists=.env --import tsx prisma/bootstrap-admin.ts"
   },
   "dependencies": {
