@@ -1,5 +1,22 @@
 # Avance
 
+## Catálogo público de servicios (3 de diciembre de 2026)
+
+- Se incorporó el catálogo completo de 14 servicios, agrupado en Barba, Cabello, Colores y Combos, con los nombres y precios base de KAIROS Caja.
+- La vista pública de `/servicios` muestra el precio en local y el precio de reserva web, calculado como precio base más $5.000 de adicional por reserva.
+- Se agregó un fallback comercial para que el catálogo público no quede vacío mientras la base de producción no tenga servicios cargados. El seed local también quedó alineado con las 14 prestaciones y sus precios.
+
+## Fotos de sucursales (2 de diciembre de 2026)
+
+- Se prepararon las tres fotos reales entregadas por el cliente para web, conservando fachadas y carteles originales. Se descartó una edición generativa de Los Troncos porque alteraba detalles del local.
+- `/sucursales` muestra Los Troncos, Pacheco 1 y Pacheco 2 con sus direcciones indicadas y una entrada por desvanecimiento en secuencia. Se quitó la consulta a la base de datos de esta página informativa porque impedía cargarla cuando la conexión fallaba.
+- Verificado en la web pública: cargan las tres fotos, aparecen en secuencia y se muestran los nombres y las direcciones correctas.
+
+## Imagen del tercer premio (2 de diciembre de 2026)
+
+- Se generó, a partir de la foto de referencia del cliente, un plano detalle vertical del corte y se optimizó como `public/premio-cortes-detalle.jpg`.
+- El carrusel del inicio muestra esta imagen para el tercer premio. Se verificará el encuadre en la web publicada después del despliegue.
+
 ## Agenda Los Troncos (25 de noviembre de 2026)
 
 - Se cargaron dirección, teléfono y horario oficial de Los Troncos y las fotos entregadas de Lucas, Agustín, Brian, Gonza y Santi.
