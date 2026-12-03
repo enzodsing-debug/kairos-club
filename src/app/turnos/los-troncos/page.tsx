@@ -4,10 +4,12 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export default async function LosTroncos() {
-  const branch = await db.branch.findUnique({ where: { slug: "los-troncos", active: true }, include: { barbers: { where: { active: true }, orderBy: { displayOrder: "asc" } } } });
-  return <section className="container page"><PageHeading kicker="Los Troncos" title="Elegí tu barbero"><p>{branch?.address}</p></PageHeading>
-    <div className="grid-three">{branch?.barbers.map((barber) => <Link className="panel stack barber-choice" href={`/turnos/los-troncos/${barber.id}`} key={barber.id}>
+export default async function LosTroncos({ searchParams }: { searchParams: Promise<{ branch?: string }> }) {
+  const query = await searchParams;
+  const branchSlug = ["los-troncos", "pacheco-1", "pacheco-2"].includes(query.branch ?? "") ? query.branch! : "los-troncos";
+  const branch = await db.branch.findUnique({ where: { slug: branchSlug, active: true }, include: { barbers: { where: { active: true }, orderBy: { displayOrder: "asc" } } } });
+  return <section className="container page"><PageHeading kicker={branch?.name ?? "Reservas"} title="Elegí tu barbero"><p>{branch?.address}</p></PageHeading>
+    <div className="grid-three">{branch?.barbers.map((barber) => <Link className="panel stack barber-choice" href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`} key={barber.id}>
       {/* eslint-disable-next-line @next/next/no-img-element -- Fotos propias del equipo. */}
       {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Foto de ${barber.name}`} />}
       <h2>{barber.name}</h2><span className="button">Ver horarios</span>
