@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/shell";
 import { publicService } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { visiblePrice } from "@/lib/pricing";
+import { formatArsMinor, webReservationPriceMinor, WEB_RESERVATION_FEE_MINOR } from "@/lib/service-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -27,16 +28,20 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
         return <article className="panel stack" key={offer.branchId}>
           <MapPin size={19} className="accent" aria-hidden /><h2>{offer.branch.name}</h2>
           {offer.durationMinutes && <p className="muted">{offer.durationMinutes} min aprox.</p>}
-          <p>{price.promotion ? <><del className="muted">{price.normal}</del> <strong>{price.promotion}</strong></> : <strong>{price.normal}</strong>}</p>
-          {price.promotion && <p className="muted">{offer.promoTerms}</p>}
-          <Link href={`/sucursales#${offer.branch.slug}`}>Ver sucursal</Link>
+          {offer.priceMinor === null ? <p><strong>{price.normal}</strong></p> : <div className="service-price-grid">
+            <p><span>Precio en local</span><strong>{price.normal}</strong></p>
+            <p><span>Reserva web</span><strong>{formatArsMinor(webReservationPriceMinor(offer.priceMinor)!)}</strong></p>
+          </div>}
+          {price.promotion && <p className="muted">Promoción vigente en local: {price.promotion}. {offer.promoTerms}</p>}
+          {offer.priceMinor !== null && <p className="muted">La reserva web incluye un adicional de {formatArsMinor(WEB_RESERVATION_FEE_MINOR)}.</p>}
+          <Link href={"/sucursales#" + offer.branch.slug}>Ver sucursal</Link>
         </article>;
       })}
     </div> : <div className="panel stack"><p>{fallback}</p><Link href="/sucursales">Consultar en una sucursal</Link></div>}
     {showBookingInfo && <p className="muted">La reserva online está en preparación. Consultá con tu sucursal.</p>}
     {service.galleryUrls.length > 0 && <section className="catalog-group"><h2>Galería</h2><div className="grid-three">
       {/* eslint-disable-next-line @next/next/no-img-element -- Administrator-managed external media. */}
-      {service.galleryUrls.map((url, i) => <img className="catalog-photo" key={`${url}-${i}`} src={url} alt="" loading="lazy" referrerPolicy="no-referrer" />)}
+      {service.galleryUrls.map((url, i) => <img className="catalog-photo" key={url + "-" + i} src={url} alt="" loading="lazy" referrerPolicy="no-referrer" />)}
     </div></section>}
   </section>;
 }
