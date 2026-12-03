@@ -14,7 +14,7 @@ export default async function Turnos() {
     orderBy: { displayOrder: "asc" }
   });
   return <section className="container page"><PageHeading kicker="Reservas" title={bookingEnabled ? "Elegí tu sucursal" : "Próximamente"}><p>{bookingEnabled ? "Elegí la sucursal, el barbero, el día y el horario que prefieras." : "La agenda online está temporalmente pausada. Volverá a estar disponible próximamente."}</p></PageHeading>
-    <div className="grid-three">{branches.map((branch) => <article className="panel stack" key={branch.id}>
+    <div className="grid-three">{branches.map((branch) => <article className="panel stack turnos-branch-card" key={branch.id}>
       <h2>{branch.name}</h2><p>{branch.address}</p>
       {branch.barbers.length > 0 && <div className="turnos-barbers" aria-label={`Barberos de ${branch.name}`}>
         {branch.barbers.map((barber) => <div className="turnos-barber" key={barber.id}>
