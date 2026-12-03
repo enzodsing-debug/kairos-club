@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/shell";
 import { db } from "@/lib/db";
-import { availableSlots, bookingDates, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
+import { availableSlots, bookingDates, bookingEnabled, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
 import { reserve } from "@/app/turnos/actions";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Calendar({ params, searchParams }: { params: Promise<{ barberId: string }>; searchParams: Promise<{ branch?: string; fecha?: string; error?: string }> }) {
   const { barberId } = await params;
   const query = await searchParams;
+  if (!bookingEnabled) return <section className="container page"><Link className="back-link" href="/turnos">← Volver a sucursales</Link><PageHeading kicker="Reservas" title="Próximamente"><p>La agenda online está temporalmente pausada.</p></PageHeading></section>;
   const branchSlug = ["los-troncos", "pacheco-1", "pacheco-2"].includes(query.branch ?? "") ? query.branch! : "los-troncos";
   const barber = await db.barber.findFirst({ where: { id: barberId, active: true, branch: { slug: branchSlug, active: true } }, include: { branch: true } });
   if (!barber) notFound();
