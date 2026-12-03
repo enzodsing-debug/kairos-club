@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays, House, MapPin, Scissors, UserRound } from "lucide-react";
+import { CalendarDays, House, MapPin, Scissors, Trophy, UserRound } from "lucide-react";
 import { currentUser } from "@/lib/session";
 
 export function Wordmark() {
@@ -17,6 +17,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     { href: "/servicios", title: "Servicios", icon: Scissors },
     { href: "/turnos", title: "Turnos", icon: CalendarDays },
     { href: "/sucursales", title: "Sucursales", icon: MapPin },
+    { href: "/ranking", title: "Ranking", icon: Trophy },
     { href: "/club", title: accountTitle, icon: UserRound }
   ];
   return <>
@@ -26,6 +27,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <nav className="desktop-nav" aria-label="Navegación principal">
         {links.slice(1, 4).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
         <Link href="/barberos">Barberos</Link>
+        <Link href="/ranking">Ranking</Link>
       </nav>
       <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /> {accountTitle}</Link>
     </div></header>
