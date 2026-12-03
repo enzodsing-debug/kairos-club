@@ -1,3 +1,12 @@
+
+
+/* Compact barber photos in the booking branch cards. */
+.turnos-barbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+.turnos-barber { display: grid; gap: .35rem; min-width: 0; text-align: center; font-size: .78rem; }
+.turnos-barber img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 30%; border-radius: .45rem; }
+@media (max-width: 750px) {
+  .turnos-barbers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
+}
 :root {
   color-scheme: dark;
   --bg: #0c0d0c;
