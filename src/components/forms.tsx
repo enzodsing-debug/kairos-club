@@ -29,7 +29,7 @@ export function Field({ label, ...props }: ComponentProps<"input"> & { label: st
 function displayBirthDate(value: string | undefined) {
   if (!value) return "";
   const match = value.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
-  return match ? \`${match[3]}/${match[2]}/${match[1]}\` : value;
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : value;
 }
 
 export function BirthDateField({ label, defaultValue, ...props }: ComponentProps<"input"> & { label: string }) {
@@ -40,7 +40,7 @@ export function BirthDateField({ label, defaultValue, ...props }: ComponentProps
     <input id={id} {...props} type="text" inputMode="numeric" autoComplete="bday" placeholder="DD/MM/AAAA"
       pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxLength={10} value={value}
       onChange={(event) => {
-        const digits = event.target.value.replace(/\\D/g, "").slice(0, 8);
+        const digits = event.target.value.replace(/\D/g, "").slice(0, 8);
         const parts = [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean);
         setValue(parts.join("/"));
       }} />
