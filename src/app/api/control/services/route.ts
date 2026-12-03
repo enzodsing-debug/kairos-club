@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
   }
   if (
-    !/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.operationalDate) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(payload.operationalDate) ||
     payload.services.some((service) => !service.name?.trim() || !Number.isInteger(service.quantity ?? 1) || (service.quantity ?? 1) < 1 || (service.quantity ?? 1) > 20) ||
     (payload.product && (!payload.product.name?.trim() || !Number.isInteger(payload.product.quantity ?? 1) || (payload.product.quantity ?? 1) < 1 || (payload.product.quantity ?? 1) > 20))
   ) return Response.json({ error: "Datos de servicio inválidos" }, { status: 400 });
