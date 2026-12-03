@@ -22,7 +22,7 @@ export default async function Turnos() {
           <span>{barber.name}</span>
         </div>)}
       </div>}
-      {bookingBranches.has(branch.slug) ? <Link className="button" href={`/turnos/${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Reservas próximamente</p>}
+      {bookingBranches.has(branch.slug) ? <Link className="button" href={branch.slug === "los-troncos" ? "/turnos/los-troncos" : `/turnos/los-troncos?branch=${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Reservas próximamente</p>}
     </article>)}</div>
   </section>;
 }

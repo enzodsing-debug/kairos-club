@@ -14,7 +14,7 @@ export async function reserve(form: FormData) {
   const barberId = String(form.get("barberId") ?? "");
   const date = String(form.get("date") ?? "");
   const minutes = Number(form.get("minutes"));
-  const path = `/turnos/${encodeURIComponent(branchSlug)}/${encodeURIComponent(barberId)}?fecha=${encodeURIComponent(date)}`;
+  const path = `/turnos/los-troncos/${encodeURIComponent(barberId)}?branch=${encodeURIComponent(branchSlug)}&fecha=${encodeURIComponent(date)}`;
   const parsed = dateAtUtc(date);
   if (!parsed || !bookingDates().includes(date) || !Number.isInteger(minutes)) redirect("/turnos?error=fecha");
   const barber = await db.barber.findFirst({ where: { id: barberId, active: true, branch: { slug: branchSlug, active: true } } });
