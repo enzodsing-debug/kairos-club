@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeading } from "@/components/shell";
 import { db } from "@/lib/db";
+import { bookingEnabled } from "@/lib/booking";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ export default async function Turnos() {
     include: { barbers: { where: { active: true }, orderBy: { displayOrder: "asc" } } },
     orderBy: { displayOrder: "asc" }
   });
-  return <section className="container page"><PageHeading kicker="Reservas" title="Elegí tu sucursal"><p>Elegí la sucursal, el barbero, el día y el horario que prefieras.</p></PageHeading>
+  return <section className="container page"><PageHeading kicker="Reservas" title={bookingEnabled ? "Elegí tu sucursal" : "Próximamente"}><p>{bookingEnabled ? "Elegí la sucursal, el barbero, el día y el horario que prefieras." : "La agenda online está temporalmente pausada. Volverá a estar disponible próximamente."}</p></PageHeading>
     <div className="grid-three">{branches.map((branch) => <article className="panel stack" key={branch.id}>
       <h2>{branch.name}</h2><p>{branch.address}</p>
       {branch.barbers.length > 0 && <div className="turnos-barbers" aria-label={`Barberos de ${branch.name}`}>
@@ -22,7 +23,7 @@ export default async function Turnos() {
           <span>{barber.name}</span>
         </div>)}
       </div>}
-      {bookingBranches.has(branch.slug) ? <Link className="button" href={branch.slug === "los-troncos" ? "/turnos/los-troncos" : `/turnos/los-troncos?branch=${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Reservas próximamente</p>}
+      {bookingEnabled && bookingBranches.has(branch.slug) ? <Link className="button" href={branch.slug === "los-troncos" ? "/turnos/los-troncos" : `/turnos/los-troncos?branch=${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Próximamente</p>}
     </article>)}</div>
   </section>;
 }

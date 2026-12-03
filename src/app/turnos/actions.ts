@@ -4,11 +4,12 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { availableSlots, bookingDates, dateAtUtc } from "@/lib/booking";
+import { availableSlots, bookingDates, bookingEnabled, dateAtUtc } from "@/lib/booking";
 import { requireCustomer } from "@/lib/session";
 import { syncBooking } from "@/lib/control-sync";
 
 export async function reserve(form: FormData) {
+  if (!bookingEnabled) redirect("/turnos?estado=proximamente");
   const user = await requireCustomer();
   const branchSlug = String(form.get("branchSlug") ?? "los-troncos");
   const barberId = String(form.get("barberId") ?? "");
