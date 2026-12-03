@@ -1,6 +1,7 @@
 import { hashPassword } from "../src/lib/credentials";
 import { db } from "../src/lib/db";
 import { demoBranches, demoCategories } from "./demo-data";
+import { serviceDefinitions } from "../src/lib/service-catalog";
 
 async function seed() {
   const url = new URL(process.env.DATABASE_URL ?? "");
@@ -19,10 +20,17 @@ async function seed() {
         slug: item.slug, name: item.name, displayOrder
       } });
       for (const [index, [slug, name]] of item.services.entries()) {
-        await tx.service.upsert({ where: { slug }, update: {}, create: {
-          slug, name, categoryId: category.id, active: true, displayOrder: index,
-          ...(slug === "corte" ? { branches: { create: { branchId: branches[0].id } } } : {})
-        } });
+        const definition = serviceDefinitions.find((service) => service.slug === slug);
+        const service = await tx.service.upsert({ where: { slug }, update: {
+          name, categoryId: category.id, active: true, bookingAvailable: false, displayOrder: index
+        }, create: { slug, name, categoryId: category.id, active: true, bookingAvailable: false, displayOrder: index } });
+        if (definition) {
+          await Promise.all(branches.map((branch) => tx.branchService.upsert({
+            where: { serviceId_branchId: { serviceId: service.id, branchId: branch.id } },
+            create: { serviceId: service.id, branchId: branch.id, active: true, priceMinor: definition.priceMinor, bookingEnabled: false },
+            update: { active: true, priceMinor: definition.priceMinor, bookingEnabled: false }
+          })));
+        }
       }
     }
     await tx.user.upsert({ where: { email: "cliente@kairos.test" }, update: {}, create: {
