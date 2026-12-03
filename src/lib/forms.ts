@@ -5,9 +5,9 @@ const optionalText = (max: number) => z.string().trim().max(max).transform((s) =
 export const emailSchema = z.email().max(254).transform((email) => email.toLowerCase());
 export const passwordSchema = z.string().min(1).max(128);
 const birthDate = z.string().trim().transform((value) => {
-  const slashFormat = value.match(/^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/);
+  const slashFormat = value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
   if (slashFormat) return `${slashFormat[3]}-${slashFormat[2]}-${slashFormat[1]}`;
-  if (/^\\d{8}$/.test(value)) return `${value.slice(4, 8)}-${value.slice(2, 4)}-${value.slice(0, 2)}`;
+  if (/^\d{8}$/.test(value)) return `${value.slice(4, 8)}-${value.slice(2, 4)}-${value.slice(0, 2)}`;
   return value;
 }).pipe(z.union([z.literal(""), z.iso.date().refine((date) =>
   date >= "1900-01-01" && date <= new Date().toISOString().slice(0, 10)
