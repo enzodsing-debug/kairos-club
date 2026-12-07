@@ -41,6 +41,9 @@ export async function getPointsConfiguration() {
 export async function syncServiceHistoryPoints(userId: string) {
   const config = await getPointsConfiguration();
   const history = await db.serviceHistory.findMany({ where: { userId }, orderBy: { performedAt: "asc" } });
+  const controlBranchIds = [...new Set(history.map((record) => record.branchId).filter(Boolean))];
+  const branches = controlBranchIds.length ? await db.branch.findMany({ where: { OR: [{ id: { in: controlBranchIds } }, { controlId: { in: controlBranchIds } }] }, select: { id: true, controlId: true } }) : [];
+  const branchIds = new Map(branches.flatMap((branch) => [[branch.id, branch.id], ...(branch.controlId ? [[branch.controlId, branch.id] as const] : [])]));
   const existing = await db.pointsLedger.findMany({ where: { userId, sourceServiceHistoryId: { not: null } }, select: { sourceServiceHistoryId: true } });
   const synced = new Set(existing.map((item) => item.sourceServiceHistoryId));
   const pending = history.flatMap((record) => {
@@ -49,7 +52,7 @@ export async function syncServiceHistoryPoints(userId: string) {
     if (!rule || record.quantity <= 0) return [];
     return [{
       userId,
-      branchId: record.branchId || null,
+      branchId: branchIds.get(record.branchId) ?? null,
       serviceRuleId: rule.id.startsWith("default-") ? null : rule.id,
       sourceServiceHistoryId: record.id,
       kind: "EARNED",
