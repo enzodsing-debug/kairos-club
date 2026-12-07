@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Scissors, UserRound } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Scissors, Sparkles, UserRound } from "lucide-react";
 import { logout, requestVerification } from "@/app/account-actions";
 import { ActionForm } from "@/components/forms";
 import { PageHeading } from "@/components/shell";
@@ -32,6 +32,7 @@ export default async function Club() {
         <Link className="action-card" href="/turnos"><CalendarDays className="accent" aria-hidden /><h2>Reservar turno</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/sucursales"><MapPin className="accent" aria-hidden /><h2>Ver sucursales</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/barberos"><Scissors className="accent" aria-hidden /><h2>Conocer barberos</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
+        <Link className="action-card" href="/club/puntos"><Sparkles className="accent" aria-hidden /><h2>KAIROS POINTS</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/club/perfil"><UserRound className="accent" aria-hidden /><h2>Editar perfil</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { syncServiceHistoryPoints } from "@/lib/points";
 
 export const dynamic = "force-dynamic";
 
@@ -97,5 +98,6 @@ export async function POST(request: Request) {
     create: row,
     update: row,
   })));
+  await syncServiceHistoryPoints(user.id);
   return Response.json({ ok: true, userId: user.id, serviceCount: rows.reduce((total, row) => total + row.quantity, 0) }, { headers: { "cache-control": "no-store" } });
 }

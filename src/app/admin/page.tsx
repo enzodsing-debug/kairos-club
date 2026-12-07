@@ -104,7 +104,7 @@ export default async function Admin() {
     <PageHeading kicker="Personal autorizado" title="Administración">
       <p>{admin.demo ? "Cuenta de demostración · " : ""}Integración con Kairos Control sin configurar.</p>
     </PageHeading>
-    <nav aria-label="Módulos" className="admin-nav"><Link href="/admin/turnos">Turnos</Link><a href="#sucursales">Sucursales</a><a href="#barberos">Barberos</a><a href="#categorias">Categorías</a><a href="#servicios-admin">Servicios</a><a href="#ajustes">Ajustes</a></nav>
+    <nav aria-label="Módulos" className="admin-nav"><Link href="/admin/turnos">Turnos</Link><Link href="/admin/puntos">KAIROS POINTS</Link><a href="#sucursales">Sucursales</a><a href="#barberos">Barberos</a><a href="#categorias">Categorías</a><a href="#servicios-admin">Servicios</a><a href="#ajustes">Ajustes</a></nav>
     <div className="grid-three">{[[customers, "Clientes registrados"], [branches.length, "Sucursales"], [services.length, "Servicios"]].map(([count, label]) =>
       <div className="panel stat" key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>
     <section id="sucursales" className="catalog-group"><h2>Sucursales</h2>

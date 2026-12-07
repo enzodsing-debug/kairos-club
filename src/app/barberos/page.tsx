@@ -1,28 +1,41 @@
 /* eslint-disable @next/next/no-img-element -- External media is configured by administrators. */
 import { PageHeading } from "@/components/shell";
 import { db } from "@/lib/db";
+import { displayBarberName } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
 export default async function Barbers() {
   const barbers = await db.barber.findMany({
     where: { active: true, branch: { active: true } },
-    include: { branch: { select: { name: true } } },
+    include: { branch: { select: { id: true, name: true, displayOrder: true } } },
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }]
   });
+  const branchGroups = barbers.reduce<{ id: string; name: string; displayOrder: number; barbers: typeof barbers }[]>((groups, barber) => {
+    const current = groups.find((group) => group.id === barber.branch.id);
+    if (current) current.barbers.push(barber);
+    else groups.push({ id: barber.branch.id, name: barber.branch.name, displayOrder: barber.branch.displayOrder, barbers: [barber] });
+    return groups;
+  }, []).sort((a, b) => a.displayOrder - b.displayOrder);
   return <section className="container page">
     <PageHeading kicker="Kairos Barbería" title="Nuestros barberos">
       <p>Conocé al equipo y elegí a tu profesional favorito desde tu perfil.</p>
     </PageHeading>
     {barbers.length === 0 && <p className="panel">Los perfiles de los barberos estarán disponibles próximamente.</p>}
-    <div className="grid-three">{barbers.map((barber) => <article className="panel stack" key={barber.id}>
-      {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Retrato de ${barber.name}`} loading="lazy" referrerPolicy="no-referrer" />}
-      <p className="eyebrow">{barber.branch.name}</p><h2>{barber.name}</h2>
-      {barber.bio && <p>{barber.bio}</p>}
-      {barber.specialties.length > 0 && <p className="muted">Especialidades: {barber.specialties.join(", ")}</p>}
-      {barber.portfolioUrls.length > 0 && <div className="barber-portfolio" aria-label={`Trabajos de ${barber.name}`}>
-        {barber.portfolioUrls.map((url, index) => <img key={url} src={url} alt={`Trabajo ${index + 1} de ${barber.name}`} loading="lazy" referrerPolicy="no-referrer" />)}
-      </div>}
-    </article>)}</div>
+    {branchGroups.map((group) => <section className="catalog-group" key={group.id}>
+      <h2>{group.name}</h2>
+      <div className="grid-three">{group.barbers.map((barber) => {
+        const name = displayBarberName(barber);
+        return <article className="panel stack" key={barber.id}>
+          {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Retrato de ${name}`} loading="lazy" referrerPolicy="no-referrer" />}
+          <h3>{name}</h3>
+          {barber.bio && <p>{barber.bio}</p>}
+          {barber.specialties.length > 0 && <p className="muted">Especialidades: {barber.specialties.join(", ")}</p>}
+          {barber.portfolioUrls.length > 0 && <div className="barber-portfolio" aria-label={`Trabajos de ${name}`}>
+            {barber.portfolioUrls.map((url, index) => <img key={url} src={url} alt={`Trabajo ${index + 1} de ${name}`} loading="lazy" referrerPolicy="no-referrer" />)}
+          </div>}
+        </article>;
+      })}</div>
+    </section>)}
   </section>;
 }
