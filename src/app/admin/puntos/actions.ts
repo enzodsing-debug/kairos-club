@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { reconcileMemberServices } from "@/lib/control-sync";
 import { requireAdmin } from "@/lib/session";
 import type { FormState } from "@/lib/forms";
 
@@ -69,42 +70,37 @@ export async function savePointReward(_: FormState, form: FormData) {
   return finish("points.reward_saved", row.id, admin.id);
 }
 
-export async function savePointBonus(_: FormState, form: FormData) {
-  const admin = await requireAdmin();
-  const idValue = text(form.get("id"));
-  const action = text(form.get("action"));
-  const points = whole(text(form.get("points")), 0, 999999);
-  const displayOrder = whole(text(form.get("displayOrder")), 0, 99999);
-  if (!action || points === null || displayOrder === null) return fail("Completá acción, puntos y orden.");
-  const data = { action, points, displayOrder, active: bool(form, "active") };
-  const row = idValue ? await db.pointsBonus.update({ where: { id: idValue }, data }) : await db.pointsBonus.create({ data });
-  return finish("points.bonus_saved", row.id, admin.id);
+export async function savePointBonus(_: FormState, __: FormData) {
+  return fail("Las bonificaciones están desactivadas: los puntos solo provienen de servicios o productos confirmados en Kairos Caja.");
 }
 
-export async function savePointCampaign(_: FormState, form: FormData) {
-  const admin = await requireAdmin();
-  const extraPoints = whole(text(form.get("extraPoints")), 0, 999999);
-  const weekdayValue = text(form.get("weekday"));
-  const weekday = weekdayValue ? whole(weekdayValue, 0, 6) : null;
-  if (!text(form.get("name")) || extraPoints === null || (weekdayValue && weekday === null)) return fail("Completá nombre, puntos y día válido.");
-  const data = {
-    name: text(form.get("name")), description: text(form.get("description")) || null, extraPoints,
-    branchId: text(form.get("branchId")) || null, barberId: text(form.get("barberId")) || null, serviceId: text(form.get("serviceId")) || null,
-    weekday, active: bool(form, "active")
-  };
-  const campaignId = text(form.get("id"));
-  const row = campaignId ? await db.pointsCampaign.update({ where: { id: campaignId }, data }) : await db.pointsCampaign.create({ data });
-  return finish("points.campaign_saved", row.id, admin.id);
+export async function savePointCampaign(_: FormState, __: FormData) {
+  return fail("Las campañas están desactivadas: los puntos solo provienen de servicios o productos confirmados en Kairos Caja.");
 }
 
-export async function adjustPoints(_: FormState, form: FormData) {
+export async function adjustPoints(_: FormState, __: FormData) {
+  return fail("Los puntos solo se generan por servicios o productos confirmados en Kairos Caja.");
+}
+
+export async function reconcileAllPoints(_: FormState, __: FormData) {
   const admin = await requireAdmin();
-  const email = text(form.get("email")).toLowerCase();
-  const pointsDelta = whole(text(form.get("pointsDelta")), -999999, 999999);
-  const note = text(form.get("note"));
-  if (!email || pointsDelta === null || pointsDelta === 0 || !note) return fail("Indicá email, un ajuste distinto de cero y el motivo.");
-  const user = await db.user.findUnique({ where: { email } });
-  if (!user) return fail("No encontramos un cliente con ese email.");
-  const row = await db.pointsLedger.create({ data: { userId: user.id, kind: "ADJUSTMENT", pointsDelta, note } });
-  return finish("points.manual_adjustment", row.id, admin.id);
+  const users = await db.user.findMany({ where: { role: "CUSTOMER" }, select: { id: true } });
+  let checked = 0;
+  let skipped = 0;
+  let deletedHistory = 0;
+  let removedLedgerRows = 0;
+  for (let index = 0; index < users.length; index += 8) {
+    const batch = await Promise.all(users.slice(index, index + 8).map((user) => reconcileMemberServices(user.id)));
+    for (const result of batch) {
+      if (!result.ok) skipped += 1;
+      else {
+        checked += 1;
+        deletedHistory += result.deletedHistory;
+        removedLedgerRows += result.removedPoints;
+      }
+    }
+  }
+  await db.auditLog.create({ data: { actorId: admin.id, action: "points.reconciled_against_control", subjectId: "all-customers" } });
+  for (const path of ["/admin/puntos", "/ranking", "/club", "/club/puntos"]) revalidatePath(path);
+  return { ok: true, message: `Reconciliación finalizada: ${checked} cuentas verificadas, ${deletedHistory} registros históricos retirados y ${removedLedgerRows} movimientos de puntos eliminados${skipped ? `; ${skipped} cuentas no pudieron verificarse` : ""}.` } satisfies FormState;
 }
