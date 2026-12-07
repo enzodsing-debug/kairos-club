@@ -249,6 +249,16 @@ h3 { font-size: 1rem; font-weight: 700; }
 .bonus-list p { padding-block: .4rem; border-bottom: 1px solid var(--border); }
 .bonus-list p:last-child { border-bottom: 0; }
 .points-legal { font-size: .88rem; }
+.points-information { gap: 2.2rem; }
+.points-information-intro { max-width: 760px; }
+.points-information-intro p:last-child { max-width: 62ch; color: var(--muted); }
+.points-information-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.points-information-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
+.points-information-card h3 { margin-top: .25rem; }
+.points-information-value { display: grid; justify-items: end; gap: .15rem; text-align: right; }
+.points-information-value strong { color: var(--accent); font: 700 2.25rem/1 var(--display); }
+.points-information-value span { color: var(--paper); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.points-information-value small { color: var(--muted); font-size: .75rem; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 56% 44%; }
@@ -291,5 +301,6 @@ h3 { font-size: 1rem; font-weight: 700; }
   .points-real-balance { grid-template-columns: 1fr; }
   .points-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .points-services-grid, .points-rewards-grid { grid-template-columns: 1fr; }
+  .points-information-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 390px) { .field-pair { grid-template-columns: 1fr; } }
