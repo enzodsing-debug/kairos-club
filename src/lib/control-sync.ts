@@ -1,4 +1,64 @@
 import { db } from "./db";
+import { syncServiceHistoryPoints } from "./points";
+
+export type ControlMemberServiceRecord = {
+  id: string;
+  type: string;
+  items: Array<{ name: string; quantity: number }>;
+};
+
+function controlTarget(pathname: string, memberId: string) {
+  const bookingsUrl = process.env.KAIROS_CONTROL_BOOKINGS_URL;
+  const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
+  if (!bookingsUrl || !secret || secret.length < 32) return null;
+  const target = new URL(bookingsUrl);
+  if (target.protocol !== "https:") return null;
+  target.pathname = pathname;
+  target.search = `?memberId=${encodeURIComponent(memberId)}`;
+  return { target, secret };
+}
+
+export async function fetchMemberServiceRecords(memberId: string): Promise<ControlMemberServiceRecord[] | null> {
+  const config = controlTarget("/api/club-members/services", memberId);
+  if (!config) return null;
+  try {
+    const response = await fetch(config.target, {
+      method: "GET", cache: "no-store", signal: AbortSignal.timeout(8000),
+      headers: { authorization: `Bearer ${config.secret}` }
+    });
+    if (response.status === 404) return [];
+    if (!response.ok) return null;
+    const payload = await response.json() as { records?: ControlMemberServiceRecord[] };
+    return Array.isArray(payload.records) ? payload.records : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function reconcileMemberServices(userId: string) {
+  const records = await fetchMemberServiceRecords(userId);
+  if (!records) return { ok: false, deletedHistory: 0, removedPoints: 0 };
+  const validSourceIds = new Set<string>();
+  for (const sale of records) {
+    if (!["SERVICE", "PRODUCT"].includes(sale.type)) continue;
+    if (sale.type === "PRODUCT") {
+      validSourceIds.add(`${sale.id}:product`);
+      continue;
+    }
+    sale.items.forEach((item, index) => {
+      if (item.name?.trim() && Number.isInteger(item.quantity) && item.quantity > 0) validSourceIds.add(`${sale.id}:${index}`);
+    });
+  }
+  const history = await db.serviceHistory.findMany({ where: { userId }, select: { id: true, sourceSaleId: true } });
+  const staleHistoryIds = history.filter((record) => !validSourceIds.has(record.sourceSaleId)).map((record) => record.id);
+  if (staleHistoryIds.length) await db.serviceHistory.deleteMany({ where: { id: { in: staleHistoryIds } } });
+  const before = await db.pointsLedger.findMany({ where: { userId }, select: { id: true, kind: true, sourceServiceHistoryId: true } });
+  await syncServiceHistoryPoints(userId);
+  const after = await db.pointsLedger.findMany({ where: { userId }, select: { id: true, kind: true, sourceServiceHistoryId: true } });
+  const afterIds = new Set(after.map((row) => row.id));
+  const removedPoints = before.filter((row) => !afterIds.has(row.id)).length;
+  return { ok: true, deletedHistory: staleHistoryIds.length, removedPoints };
+}
 
 export async function syncBooking(id: string): Promise<boolean> {
   const url = process.env.KAIROS_CONTROL_BOOKINGS_URL;

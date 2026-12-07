@@ -21,8 +21,6 @@ type IncomingService = {
   testOnly?: boolean;
 };
 
-const TEST_MEMBER_EMAILS = new Set(["lopezbazan6@gmail.com", "__probe__@example.invalid"]);
-
 function unauthorized(request: Request) {
   const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
   const authorization = request.headers.get("authorization") ?? "";
@@ -43,11 +41,10 @@ export async function POST(request: Request) {
   if (!user) return Response.json({ error: "Socio de Kairos Club no encontrado" }, { status: 404 });
 
   if (payload.status === "CANCELLED") {
-    const isTestMember = user.demo || TEST_MEMBER_EMAILS.has(user.email.toLowerCase());
-    if (payload.testOnly !== true || !isTestMember) return Response.json({ error: "Las bajas automáticas solo están habilitadas para cuentas de prueba autorizadas." }, { status: 403 });
     const deleted = await db.serviceHistory.deleteMany({
       where: { userId: user.id, sourceSaleId: { startsWith: `${payload.saleId}:` } },
     });
+    await syncServiceHistoryPoints(user.id);
     return Response.json({ ok: true, userId: user.id, deletedCount: deleted.count }, { headers: { "cache-control": "no-store" } });
   }
 
