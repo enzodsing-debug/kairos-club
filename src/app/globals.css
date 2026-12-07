@@ -127,6 +127,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .draw-prize-image span { position: absolute; z-index: 1; top: .6rem; left: .6rem; display: grid; place-items: center; width: 1.65rem; height: 1.65rem; border-radius: 50%; color: var(--ink); background: var(--accent); font-weight: 700; }
 .draw-prize-card h2 { font-family: var(--body); font-size: 1rem; line-height: 1.25; }
 .catalog-group { display: grid; gap: .75rem; scroll-margin-top: 1rem; }
+.catalog-group > h2 { color: var(--accent); }
 .catalog-photo { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .5rem; }
 .branches-grid { gap: 1.25rem; }
 .branch-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; opacity: 0; animation: branch-appear 620ms ease-out both; }
@@ -157,9 +158,14 @@ h3 { font-size: 1rem; font-weight: 700; }
 .date-chip.selected, .date-chip:hover { border-color: var(--accent); background: rgba(213,255,64,.12); text-decoration: none; }
 .booking-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .back-link { justify-self: start; }
-.membership { padding: clamp(1.25rem, 4vw, 2.8rem); background: linear-gradient(135deg, #d5ff40, #8fae27); color: var(--ink); border-radius: 1.5rem; border: 1px solid #d5ff40; overflow-wrap: anywhere; }
+.membership { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 42%); gap: 1rem; align-items: stretch; padding: clamp(1.25rem, 4vw, 2.8rem); background: linear-gradient(135deg, #d5ff40, #8fae27); color: var(--ink); border-radius: 1.5rem; border: 1px solid #d5ff40; overflow-wrap: anywhere; }
+.membership-copy { display: grid; align-content: start; gap: .8rem; min-width: 0; }
+.membership .eyebrow { color: var(--ink); }
 .membership h2 { font-size: clamp(2.5rem, 7vw, 4rem); }
-.membership-id { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+.membership-points { display: grid; align-content: center; justify-items: end; gap: .25rem; padding: 1rem 0 1rem 1rem; border-left: 1px solid rgba(0,0,0,.28); text-align: right; }
+.membership-points span, .membership-points small { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.membership-points strong { font: 700 clamp(3.5rem, 8vw, 6rem)/.85 var(--display); letter-spacing: -.04em; }
+.membership-points small { opacity: .72; letter-spacing: .04em; text-transform: none; }
 .field { display: grid; gap: .32rem; min-width: 0; }
 .field label, .check label { font-size: .91rem; }
 .field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .38rem; background: var(--bg); }
@@ -204,6 +210,55 @@ h3 { font-size: 1rem; font-weight: 700; }
 .ranking-table tbody tr:last-child th, .ranking-table tbody tr:last-child td { border-bottom: 0; }
 .ranking-table tbody th { color: var(--accent); font: 700 1.2rem/1 var(--display); }
 .ranking-table tbody td strong { color: var(--accent); font: 700 1.25rem/1 var(--display); }
+.service-points, .service-points-detail { color: var(--accent); font-weight: 700; }
+.service-points { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .55rem; font-size: .82rem; }
+.service-points-detail { margin-top: .6rem; }
+.points-tool { gap: 2.2rem; }
+.points-real-balance, .points-balance-card { display: grid; gap: 1rem; }
+.points-real-balance { grid-template-columns: auto 1fr; align-items: center; }
+.points-real-balance strong { display: block; color: var(--accent); font: 700 clamp(3.2rem, 8vw, 5.5rem)/.85 var(--display); }
+.points-real-balance span { color: var(--muted); }
+.points-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
+.points-summary > div { display: grid; gap: .2rem; padding: .8rem; border: 1px solid var(--border); border-radius: .7rem; background: rgba(0,0,0,.12); }
+.points-summary span { color: var(--muted); font-size: .8rem; }
+.points-summary strong { color: var(--accent); font: 700 1.5rem/1 var(--display); }
+.points-services-grid, .points-rewards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.points-service-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; align-items: center; }
+.points-service-row > div:first-child { min-width: 0; }
+.points-service-row p { margin-top: .25rem; }
+.points-service-controls { display: flex; align-items: center; gap: .4rem; }
+.quantity-button { width: 2rem; height: 2rem; border: 1px solid var(--border); border-radius: 50%; color: var(--paper); background: var(--panel-soft); font-size: 1.25rem; line-height: 1; }
+.quantity-button:hover { border-color: var(--accent); color: var(--accent); }
+.points-service-controls output { min-width: 2ch; text-align: center; font-weight: 700; }
+.points-override { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; color: var(--muted); font-size: .85rem; }
+.points-override input { width: 5.5rem; min-height: 36px; padding: .35rem .5rem; border: 1px solid var(--border); border-radius: .35rem; color: var(--paper); background: var(--bg); }
+.reward-card { display: grid; gap: .85rem; }
+.reward-card.reward-ready { border-color: rgba(213,255,64,.72); box-shadow: 0 0 0 1px rgba(213,255,64,.08); }
+.reward-card-heading, .reward-card-footer, .bonus-list p, .frequency-rewards p { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.reward-card-heading > span { flex: 0 0 auto; color: var(--accent); font-weight: 700; }
+.reward-card-heading p { margin-top: .25rem; }
+.progress-track { height: .55rem; overflow: hidden; border-radius: 999px; background: #30362d; }
+.progress-track span { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .25s ease; }
+.reward-card-footer { color: var(--muted); font-size: .85rem; }
+.reward-card-footer .button { min-height: 38px; padding: .5rem .8rem; font-size: .82rem; }
+.frequency-rewards { display: grid; gap: .6rem; }
+.frequency-rewards p { padding-block: .5rem; border-bottom: 1px solid var(--border); }
+.frequency-rewards p:last-child { border-bottom: 0; }
+.frequency-rewards strong, .bonus-list strong { color: var(--accent); }
+.bonus-list { display: grid; gap: .55rem; }
+.bonus-list p { padding-block: .4rem; border-bottom: 1px solid var(--border); }
+.bonus-list p:last-child { border-bottom: 0; }
+.points-legal { font-size: .88rem; }
+.points-information { gap: 2.2rem; }
+.points-information-intro { max-width: 760px; }
+.points-information-intro p:last-child { max-width: 62ch; color: var(--muted); }
+.points-information-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.points-information-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem; align-items: center; }
+.points-information-card h3 { margin-top: .25rem; }
+.points-information-value { display: grid; justify-items: end; gap: .15rem; text-align: right; }
+.points-information-value strong { color: var(--accent); font: 700 2.25rem/1 var(--display); }
+.points-information-value span { color: var(--paper); font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.points-information-value small { color: var(--muted); font-size: .75rem; }
 
 @media (max-width: 900px) {
   .hero { grid-template-columns: 56% 44%; }
@@ -230,6 +285,8 @@ h3 { font-size: 1rem; font-weight: 700; }
   .landing { padding-top: 1rem; }
   .hero-actions > a { flex: 1 1 auto; }
   .grid-two, .grid-three, .home-actions { grid-template-columns: 1fr; gap: .65rem; }
+  .membership { grid-template-columns: 1fr; gap: 1.5rem; }
+  .membership-points { justify-items: start; padding: 1rem 0 0; border-top: 1px solid rgba(0,0,0,.28); border-left: 0; text-align: left; }
   .turnos-barbers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
   .turnos-branch-card > p:first-of-type { min-height: 3.1rem; }
   .turnos-branch-card .turnos-barbers { min-height: 7.5rem; }
@@ -241,5 +298,9 @@ h3 { font-size: 1rem; font-weight: 700; }
   .draw-prize-card h2 { font-size: .88rem; }
   .admin > .grid-three { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .stat { font-size: .78rem; }
+  .points-real-balance { grid-template-columns: 1fr; }
+  .points-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .points-services-grid, .points-rewards-grid { grid-template-columns: 1fr; }
+  .points-information-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 390px) { .field-pair { grid-template-columns: 1fr; } }

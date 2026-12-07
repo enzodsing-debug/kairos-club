@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Scissors, UserRound } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Scissors, Sparkles, UserRound } from "lucide-react";
 import { logout, requestVerification } from "@/app/account-actions";
 import { ActionForm } from "@/components/forms";
 import { PageHeading } from "@/components/shell";
@@ -10,6 +10,7 @@ import { dateAtUtc, formatMinutes, localToday } from "@/lib/booking";
 import { cancelBooking } from "@/app/turnos/actions";
 import { DrawBanner } from "@/components/draw-banner";
 import { ServiceHistory } from "@/components/service-history";
+import { getPointsSnapshot } from "@/lib/points";
 
 export const dynamic = "force-dynamic";
 
@@ -17,21 +18,22 @@ export default async function Club() {
   const { id, profile, email, emailVerifiedAt, demo, memberSyncState } = await requireCustomer();
   const bookings = await db.booking.findMany({ where: { userId: id }, include: { branch: true, barber: true }, orderBy: [{ localDate: "desc" }, { startMinutes: "desc" }], take: 20 });
   const serviceHistory = await db.serviceHistory.findMany({ where: { userId: id }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] });
+  const pointsSnapshot = await getPointsSnapshot(id);
   const branch = profile.preferredBranch?.active ? profile.preferredBranch.name : null;
   const favorite = profile.favoriteBarber?.active ? profile.favoriteBarber.name : null;
   return <section className="container page">
     <PageHeading kicker="Mi club" title={`Hola, ${profile.firstName}.`}><p>{demo ? "Cuenta de demostración" : "Bienvenido a tu espacio en Kairos Club."}</p></PageHeading>
     {!demo && <DrawBanner synced={memberSyncState === "SYNCED"} />}
     <div className="grid-two">
-      <article className="membership stack"><p className="eyebrow">Membresía Kairos Club</p><h2>{profile.firstName} {profile.lastName}</h2>
-        <p>{branch ?? "Sin sucursal preferida"}</p>
+      <article className="membership"><div className="membership-copy"><p className="eyebrow">Tu Kairos Club</p><h2>{profile.firstName} {profile.lastName}</h2>
         {favorite && <p>Barbero favorito: {favorite}</p>}
-        <span className="membership-id">ID {id}</span>
+      </div><div className="membership-points"><span>Puntos acumulados</span><strong>{pointsSnapshot.balance.toLocaleString("es-AR")}</strong><small>puntos disponibles</small></div>
       </article>
       <div className="stack">
         <Link className="action-card" href="/turnos"><CalendarDays className="accent" aria-hidden /><h2>Reservar turno</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/sucursales"><MapPin className="accent" aria-hidden /><h2>Ver sucursales</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/barberos"><Scissors className="accent" aria-hidden /><h2>Conocer barberos</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
+        <Link className="action-card" href="/club/puntos"><Sparkles className="accent" aria-hidden /><h2>KAIROS POINTS</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/club/perfil"><UserRound className="accent" aria-hidden /><h2>Editar perfil</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
       </div>
     </div>

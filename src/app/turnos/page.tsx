@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageHeading } from "@/components/shell";
 import { db } from "@/lib/db";
 import { bookingEnabled } from "@/lib/booking";
+import { displayBarberName } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export default async function Turnos() {
         {branch.barbers.map((barber) => <div className="turnos-barber" key={barber.id}>
           {/* eslint-disable-next-line @next/next/no-img-element -- Fotos propias del equipo. */}
           {barber.photoUrl && <img src={barber.photoUrl} alt={`Foto de ${barber.name}`} loading="lazy" />}
-          <span>{barber.name}</span>
+          <span>{displayBarberName(barber)}</span>
         </div>)}
       </div>}
       {bookingEnabled && bookingBranches.has(branch.slug) ? <Link className="button" href={branch.slug === "los-troncos" ? "/turnos/los-troncos" : `/turnos/los-troncos?branch=${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Próximamente</p>}

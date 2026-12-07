@@ -13,7 +13,7 @@ const pachecoOneBarbers = [
   ["carlos", "Carlos", "/barberos/pacheco-carlos.jpg", "bar-p1-carlos"],
   ["juampi", "Juampi", "/barberos/pacheco-juampi.jpg", "bar-p1-juampi"],
   ["agus", "Agus", "/barberos/pacheco-agus.jpg", "bar-p1-agus"],
-  ["benja", "Benja", "/barberos/pacheco1-benja.jpg", "bar-p1-benja"],
+  ["benja", "Nico", "/barberos/pacheco1-benja.jpg", "bar-p1-benja"],
   ["lauti", "Lauti", "/barberos/pacheco-lauti.png", "bar-p1-lauti"]
 ] as const;
 
