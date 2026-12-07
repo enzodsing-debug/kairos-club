@@ -38,15 +38,17 @@ export async function savePointsSettings(_: FormState, form: FormData) {
 
 export async function savePointServiceRule(_: FormState, form: FormData) {
   const admin = await requireAdmin();
-  const rule = {
-    id: text(form.get("id")), slug: text(form.get("slug")), name: text(form.get("name")), category: text(form.get("category")),
-    priceMinor: money(text(form.get("price"))), points: whole(text(form.get("points")), 0, 999999),
-    displayOrder: whole(text(form.get("displayOrder")), 0, 99999), active: bool(form, "active")
-  };
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(rule.slug) || !rule.name || !rule.category || rule.priceMinor === null || rule.points === null || rule.displayOrder === null) return fail("Completá nombre, identificador, grupo, precio, puntos y orden.");
+  const idValue = text(form.get("id"));
+  const slug = text(form.get("slug"));
+  const name = text(form.get("name"));
+  const category = text(form.get("category"));
+  const priceMinor = money(text(form.get("price")));
+  const points = whole(text(form.get("points")), 0, 999999);
+  const displayOrder = whole(text(form.get("displayOrder")), 0, 99999);
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !name || !category || priceMinor === null || points === null || displayOrder === null) return fail("Completá nombre, identificador, grupo, precio, puntos y orden.");
   try {
-    const { id: ruleId, ...ruleData } = rule;
-    const row = ruleId ? await db.pointsServiceRule.update({ where: { id: ruleId }, data: ruleData }) : await db.pointsServiceRule.create({ data: ruleData });
+    const data = { slug, name, category, priceMinor, points, displayOrder, active: bool(form, "active") };
+    const row = idValue ? await db.pointsServiceRule.update({ where: { id: idValue }, data }) : await db.pointsServiceRule.create({ data });
     return finish("points.service_rule_saved", row.id, admin.id);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return fail("Ese identificador ya está en uso.");
@@ -56,24 +58,26 @@ export async function savePointServiceRule(_: FormState, form: FormData) {
 
 export async function savePointReward(_: FormState, form: FormData) {
   const admin = await requireAdmin();
-  const reward = {
-    id: text(form.get("id")), name: text(form.get("name")), description: text(form.get("description")) || null,
-    pointsCost: whole(text(form.get("pointsCost")), 1, 999999), displayOrder: whole(text(form.get("displayOrder")), 0, 99999), active: bool(form, "active")
-  };
-  if (!reward.name || reward.pointsCost === null || reward.displayOrder === null) return fail("Completá nombre, puntos necesarios y orden.");
-  const { id: rewardId, ...rewardData } = reward;
-  const row = rewardId ? await db.pointsReward.update({ where: { id: rewardId }, data: rewardData }) : await db.pointsReward.create({ data: rewardData });
+  const idValue = text(form.get("id"));
+  const name = text(form.get("name"));
+  const description = text(form.get("description")) || null;
+  const pointsCost = whole(text(form.get("pointsCost")), 1, 999999);
+  const displayOrder = whole(text(form.get("displayOrder")), 0, 99999);
+  if (!name || pointsCost === null || displayOrder === null) return fail("Completá nombre, puntos necesarios y orden.");
+  const data = { name, description, pointsCost, displayOrder, active: bool(form, "active") };
+  const row = idValue ? await db.pointsReward.update({ where: { id: idValue }, data }) : await db.pointsReward.create({ data });
   return finish("points.reward_saved", row.id, admin.id);
 }
 
 export async function savePointBonus(_: FormState, form: FormData) {
   const admin = await requireAdmin();
-  const bonus = {
-    id: text(form.get("id")), action: text(form.get("action")), points: whole(text(form.get("points")), 0, 999999), displayOrder: whole(text(form.get("displayOrder")), 0, 99999), active: bool(form, "active")
-  };
-  if (!bonus.action || bonus.points === null || bonus.displayOrder === null) return fail("Completá acción, puntos y orden.");
-  const { id: bonusId, ...bonusData } = bonus;
-  const row = bonusId ? await db.pointsBonus.update({ where: { id: bonusId }, data: bonusData }) : await db.pointsBonus.create({ data: bonusData });
+  const idValue = text(form.get("id"));
+  const action = text(form.get("action"));
+  const points = whole(text(form.get("points")), 0, 999999);
+  const displayOrder = whole(text(form.get("displayOrder")), 0, 99999);
+  if (!action || points === null || displayOrder === null) return fail("Completá acción, puntos y orden.");
+  const data = { action, points, displayOrder, active: bool(form, "active") };
+  const row = idValue ? await db.pointsBonus.update({ where: { id: idValue }, data }) : await db.pointsBonus.create({ data });
   return finish("points.bonus_saved", row.id, admin.id);
 }
 
