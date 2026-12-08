@@ -13,6 +13,8 @@ export function SignIn({ admin = false, notice }: { admin?: boolean; notice?: st
       <PasswordField label="Contraseña" name="password" autoComplete="current-password" required maxLength={128} />
     </ActionForm>
     {mailConfig() && <p><Link href="/recuperar">Olvidé mi contraseña</Link></p>}
-    {!admin && <p>¿Todavía no sos miembro? <Link href="/registro">Creá tu cuenta</Link></p>}
+    {admin
+      ? <p>¿Es la primera configuración? <Link href="/admin/configurar">Creá el acceso administrativo</Link></p>
+      : <p>¿Todavía no sos miembro? <Link href="/registro">Creá tu cuenta</Link></p>}
   </section>;
 }
