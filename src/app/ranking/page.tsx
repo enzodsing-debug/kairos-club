@@ -21,7 +21,7 @@ type ServiceColumn = {
 };
 
 function normalizeServiceLabel(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 function findCatalogService(name: string) {
@@ -31,25 +31,38 @@ function findCatalogService(name: string) {
 }
 
 export default async function Ranking() {
-  const [records, points] = await Promise.all([db.serviceHistory.findMany({
-    include: { user: { include: { profile: true } } },
-    orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }]
-  }), getPointsConfiguration()]);
+  const now = new Date();
+  const [ledger, points] = await Promise.all([
+    db.pointsLedger.findMany({
+      where: {
+        kind: "EARNED",
+        sourceServiceHistoryId: { not: null },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
+      },
+      select: { userId: true, pointsDelta: true, sourceServiceHistoryId: true }
+    }),
+    getPointsConfiguration()
+  ]);
+  const sourceIds = [...new Set(ledger.map((item) => item.sourceServiceHistoryId).filter((value): value is string => Boolean(value)))];
+  const records = sourceIds.length ? await db.serviceHistory.findMany({
+    where: { id: { in: sourceIds }, kind: "SERVICE" },
+    include: { user: { include: { profile: true } } }
+  }) : [];
+  const recordsById = new Map(records.map((record) => [record.id, record]));
   const rows = new Map<string, RankingRow>();
 
-  for (const record of records) {
-    if (record.kind !== "SERVICE") continue;
+  for (const entry of ledger) {
+    if (!entry.sourceServiceHistoryId) continue;
+    const record = recordsById.get(entry.sourceServiceHistoryId);
+    if (!record) continue;
     const service = findCatalogService(record.serviceName);
-    if (!service) continue;
+    if (!service || !findPointRuleForService(record.serviceName, points.rules)) continue;
     const name = `${record.user.profile?.firstName ?? "Usuario"} ${record.user.profile?.lastName ?? "Kairos"}`.trim();
-    const rule = findPointRuleForService(record.serviceName, points.rules);
-    if (!rule) continue;
-    const earned = rule.points * record.quantity;
-    const row = rows.get(record.userId) ?? { userId: record.userId, name, totalPoints: 0, totalServices: 0, services: new Map<string, number>() };
-    row.totalPoints += earned;
+    const row = rows.get(entry.userId) ?? { userId: entry.userId, name, totalPoints: 0, totalServices: 0, services: new Map<string, number>() };
+    row.totalPoints += entry.pointsDelta;
     row.totalServices += record.quantity;
     row.services.set(service.slug, (row.services.get(service.slug) ?? 0) + record.quantity);
-    rows.set(record.userId, row);
+    rows.set(entry.userId, row);
   }
 
   const ranking = [...rows.values()].sort((left, right) => right.totalPoints - left.totalPoints || left.name.localeCompare(right.name, "es"));
@@ -59,9 +72,9 @@ export default async function Ranking() {
     .sort((left, right) => right.priceMinor - left.priceMinor || left.name.localeCompare(right.name, "es"));
 
   return <section className="container page">
-    <PageHeading kicker="Kairos Club" title="Ranking en vivo"><p>El ranking se ordena por puntos acumulados. Solo se contabilizan servicios de barbería registrados en Kairos Club; los datos se actualizan automáticamente.</p></PageHeading>
+    <PageHeading kicker="Kairos Club" title="Ranking en vivo"><p>El ranking se ordena por puntos acumulados. Solo se contabilizan servicios de barbería confirmados y respaldados por Kairos Caja; los productos y consumos ajenos a la barbería quedan fuera.</p></PageHeading>
     <LiveRanking />
-    {ranking.length === 0 ? <p className="panel">Todavía no hay servicios registrados para mostrar.</p> : <div className="panel ranking-panel">
+    {ranking.length === 0 ? <p className="panel">Todavía no hay servicios válidos para mostrar.</p> : <div className="panel ranking-panel">
       <div className="ranking-table-wrap">
         <table className="ranking-table">
       <caption>Ranking de puntos acumulados por servicio</caption>
