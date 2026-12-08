@@ -14,7 +14,13 @@ export function SignIn({ admin = false, notice }: { admin?: boolean; notice?: st
     </ActionForm>
     {mailConfig() && <p><Link href="/recuperar">Olvidé mi contraseña</Link></p>}
     {admin
-      ? <p>¿Es la primera configuración? <Link href="/admin/configurar">Creá el acceso administrativo</Link></p>
-      : <p>¿Todavía no sos miembro? <Link href="/registro">Creá tu cuenta</Link></p>}
+      ? <>
+        <p>¿Es la primera configuración? <Link href="/admin/configurar">Creá el acceso administrativo</Link></p>
+        <p><Link href="/ingresar">← Ingreso de usuarios</Link></p>
+      </>
+      : <>
+        <p>¿Todavía no sos miembro? <Link href="/registro">Creá tu cuenta</Link></p>
+        <p><Link href="/admin/ingresar">Acceso administrativo</Link></p>
+      </>}
   </section>;
 }
