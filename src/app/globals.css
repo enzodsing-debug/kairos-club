@@ -37,7 +37,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .desktop-nav a, .footer-inner a:not(.wordmark) { color: var(--muted); font-size: .88rem; }
 .footer { border-top: 1px solid var(--border); margin-top: 3rem; color: var(--muted); }
 .footer-inner { flex-wrap: wrap; padding-block: 1rem; }
-.footer-inner p { font-size: .85rem; }
+.footer-inner p { font-size: .85rem; }\n.footer-brand { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; }\n.footer-admin-link { color: var(--accent) !important; font-size: .85rem; }
 @media (max-width: 750px) {
   .wordmark { width: 58px; height: 48px; border-radius: 0; }
 }
