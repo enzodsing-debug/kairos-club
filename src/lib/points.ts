@@ -10,6 +10,8 @@ function addMonths(date: Date, months: number) {
 export function findPointRuleForService(name: string, rules: PointServiceRule[], kind: "SERVICE" | "PRODUCT" = "SERVICE") {
   const normalized = normalizePointName(name);
   const premium = /premium/i.test(name);
+  const barberProduct = /^(cera|polvo texturizador|beard oil|serum|shampoo)(?: |$)/.test(normalized);
+  if (kind === "PRODUCT" && !barberProduct) return undefined;
   const relevant = rules.filter((rule) => kind === "PRODUCT" ? rule.category === "Productos" : rule.category !== "Productos");
   const exact = relevant.find((rule) => normalizePointName(rule.name) === normalized);
   if (exact) return exact;
