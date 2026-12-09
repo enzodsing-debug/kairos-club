@@ -1,6 +1,7 @@
 import { PageHeading } from "@/components/shell";
 import { LiveRanking } from "@/components/live-ranking";
 import { db } from "@/lib/db";
+import { fetchMemberServiceSourceIds } from "@/lib/control-sync";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
 import { serviceDefinitions } from "@/lib/service-catalog";
 
@@ -32,27 +33,52 @@ function findCatalogService(name: string) {
 
 export default async function Ranking() {
   const now = new Date();
+  const candidates = await db.user.findMany({
+    where: {
+      role: "CUSTOMER",
+      OR: [
+        { serviceHistory: { some: { kind: { in: ["SERVICE", "PRODUCT"] }, quantity: { gt: 0 } } } },
+        { pointsLedger: { some: { kind: "EARNED", sourceServiceHistoryId: { not: null } } } }
+      ]
+    },
+    select: { id: true }
+  });
+
+  // Caja is the source of truth. A failed verification never falls back to stale Club history.
+  const verifiedByUser = new Map<string, Set<string>>();
+  for (let index = 0; index < candidates.length; index += 8) {
+    const batch = await Promise.all(candidates.slice(index, index + 8).map(async (candidate) => {
+      const sourceIds = await fetchMemberServiceSourceIds(candidate.id);
+      return sourceIds ? [candidate.id, sourceIds] as const : null;
+    }));
+    for (const result of batch) {
+      if (result) verifiedByUser.set(result[0], result[1]);
+    }
+  }
+
+  const verifiedSourceIds = [...new Set([...verifiedByUser.values()].flatMap((ids) => [...ids]))];
   const [ledger, points] = await Promise.all([
-    db.pointsLedger.findMany({
+    verifiedSourceIds.length ? db.pointsLedger.findMany({
       where: {
         kind: "EARNED",
         sourceServiceHistoryId: { not: null },
         OR: [{ expiresAt: null }, { expiresAt: { gt: now } }]
       },
       select: { userId: true, pointsDelta: true, sourceServiceHistoryId: true }
-    }),
+    }) : [],
     getPointsConfiguration()
   ]);
-  const sourceIds = [...new Set(ledger.map((item) => item.sourceServiceHistoryId).filter((value): value is string => Boolean(value)))];
-  const records = sourceIds.length ? await db.serviceHistory.findMany({
-    where: { id: { in: sourceIds }, kind: "SERVICE", sourceSaleId: { contains: ":" }, quantity: { gt: 0 } },
+  const sourceHistoryIds = [...new Set(ledger.map((item) => item.sourceServiceHistoryId).filter((value): value is string => Boolean(value)))];
+  const records = sourceHistoryIds.length ? await db.serviceHistory.findMany({
+    where: { id: { in: sourceHistoryIds }, kind: { in: ["SERVICE", "PRODUCT"] }, quantity: { gt: 0 } },
     include: { user: { include: { profile: true } } }
   }) : [];
   const recordsById = new Map(records.map((record) => [record.id, record]));
+  const liveHistoryIds = new Set(records.filter((record) => verifiedByUser.get(record.userId)?.has(record.sourceSaleId)).map((record) => record.id));
   const rows = new Map<string, RankingRow>();
 
   for (const entry of ledger) {
-    if (!entry.sourceServiceHistoryId) continue;
+    if (!entry.sourceServiceHistoryId || !liveHistoryIds.has(entry.sourceServiceHistoryId)) continue;
     const record = recordsById.get(entry.sourceServiceHistoryId);
     if (!record) continue;
     const service = findCatalogService(record.serviceName);
