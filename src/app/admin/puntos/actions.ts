@@ -100,7 +100,8 @@ export async function reconcileAllPoints(_: FormState, __: FormData) {
       }
     }
   }
+  if (checked === 0 && skipped > 0) return fail("No se pudo verificar Caja. No se modificaron los historiales ni los puntos; reintentá cuando la conexión esté disponible.");
   await db.auditLog.create({ data: { actorId: admin.id, action: "points.reconciled_against_control", subjectId: "all-customers" } });
   for (const path of ["/admin/puntos", "/ranking", "/club", "/club/puntos"]) revalidatePath(path);
-  return { ok: true, message: `Reconciliación finalizada: ${checked} cuentas verificadas, ${deletedHistory} registros históricos retirados y ${removedLedgerRows} movimientos de puntos eliminados${skipped ? `; ${skipped} cuentas no pudieron verificarse` : ""}.` } satisfies FormState;
+  return { ok: true, message: `${skipped ? "Reconciliación parcial" : "Reconciliación finalizada"}: ${checked} cuentas verificadas, ${deletedHistory} registros históricos retirados y ${removedLedgerRows} movimientos de puntos eliminados${skipped ? `; ${skipped} cuentas no pudieron verificarse` : ""}.` } satisfies FormState;
 }
