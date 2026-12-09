@@ -45,7 +45,7 @@ export default async function Ranking() {
   ]);
   const sourceIds = [...new Set(ledger.map((item) => item.sourceServiceHistoryId).filter((value): value is string => Boolean(value)))];
   const records = sourceIds.length ? await db.serviceHistory.findMany({
-    where: { id: { in: sourceIds }, kind: "SERVICE" },
+    where: { id: { in: sourceIds }, kind: "SERVICE", sourceSaleId: { contains: ":" }, quantity: { gt: 0 } },
     include: { user: { include: { profile: true } } }
   }) : [];
   const recordsById = new Map(records.map((record) => [record.id, record]));
