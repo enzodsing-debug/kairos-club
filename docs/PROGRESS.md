@@ -1,3 +1,11 @@
+## Puntos y ranking vinculados a ventas de Caja (9 de diciembre de 2026)
+
+- El ranking toma únicamente las líneas de ventas confirmadas que Kairos Club recibió por su endpoint autenticado de Caja. La consulta GET de verificación que respondía 401 deja de vaciar la tabla pública.
+- Cada servicio y producto de barbería suma puntos por cantidad; una venta con tres cortes acredita tres unidades al socio pagador. El ID de venta y línea impide duplicar eventos reenviados. Las correcciones de cantidad actualizan el movimiento existente y las cancelaciones lo retiran.
+- Los registros de prueba no generan historial ni puntos. Bebidas y alimentos quedan fuera de las reglas de productos. El alta de una cuenta sin venta no aparece en el ranking.
+- La conciliación administrativa no interpreta 404 como cero ventas y muestra un fallo cuando Caja no puede verificarse. No se hizo una limpieza masiva de datos ni se modificó Kairos Control.
+- Verificaciones: lint, TypeScript, pruebas y compilación en la CI del PR; pendiente comprobar en producción una venta confirmada reciente y su reflejo en Club tras el despliegue.
+
 # Avance
 
 ## Catálogo público de servicios (3 de diciembre de 2026)
