@@ -226,6 +226,7 @@ model ServiceHistory {
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   sourceSaleId     String   @unique
+  confirmedByCajaAt DateTime?
   transactionNumber String?
   serviceName      String
   kind             String   @default("SERVICE")
