@@ -15,7 +15,7 @@ type IncomingService = {
   branchName: string;
   barberName?: string;
   paymentMethod?: string;
-  services: Array<{ name: string; quantity?: number }>;
+  services?: Array<{ name: string; quantity?: number }>;
   product?: IncomingProduct | null;
   status: "CONFIRMED" | "CANCELLED";
   testOnly?: boolean;
@@ -31,7 +31,9 @@ export async function POST(request: Request) {
   if (unauthorized(request)) return Response.json({ error: "No autorizado" }, { status: 401 });
   let payload: IncomingService;
   try { payload = await request.json() as IncomingService; } catch { return Response.json({ error: "JSON inválido" }, { status: 400 }); }
-  if (!payload?.saleId || !["CONFIRMED", "CANCELLED"].includes(payload.status)) return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
+  if (!payload?.saleId || !/^sale_[a-f0-9-]{36}$/.test(payload.saleId) || !["CONFIRMED", "CANCELLED"].includes(payload.status)) return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
+  // Los eventos de prueba nunca generan historial ni puntos.
+  if (payload.testOnly) return Response.json({ ok: true, testOnly: true }, { headers: { "cache-control": "no-store" } });
 
   const user = payload.clubMemberId
     ? await db.user.findFirst({ where: { id: payload.clubMemberId, role: "CUSTOMER", active: true } })
@@ -48,13 +50,14 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, userId: user.id, deletedCount: deleted.count }, { headers: { "cache-control": "no-store" } });
   }
 
-  if (!payload.operationalDate || !payload.branchId || !payload.branchName || !Array.isArray(payload.services) || !payload.services.length) {
+  const services = Array.isArray(payload.services) ? payload.services : [];
+  if (!payload.operationalDate || !payload.branchId || !payload.branchName || (payload.services !== undefined && !Array.isArray(payload.services)) || (!services.length && !payload.product)) {
     return Response.json({ error: "Evento de servicio inválido" }, { status: 400 });
   }
   if (
     !/^\d{4}-\d{2}-\d{2}$/.test(payload.operationalDate) ||
-    payload.services.some((service) => !service.name?.trim() || !Number.isInteger(service.quantity ?? 1) || (service.quantity ?? 1) < 1 || (service.quantity ?? 1) > 20) ||
-    (payload.product && (!payload.product.name?.trim() || !Number.isInteger(payload.product.quantity ?? 1) || (payload.product.quantity ?? 1) < 1 || (payload.product.quantity ?? 1) > 20))
+    services.some((service) => !service.name?.trim() || !Number.isInteger(service.quantity ?? 1) || (service.quantity ?? 1) < 1) ||
+    (payload.product && (!payload.product.name?.trim() || !Number.isInteger(payload.product.quantity ?? 1) || (payload.product.quantity ?? 1) < 1))
   ) return Response.json({ error: "Datos de servicio inválidos" }, { status: 400 });
 
   const eventDate = payload.createdAt ? new Date(payload.createdAt) : null;
@@ -70,7 +73,7 @@ export async function POST(request: Request) {
     paymentMethod: payload.paymentMethod?.trim().slice(0, 60) || null,
   };
   const rows = [
-    ...payload.services.map((service, index) => ({
+    ...services.map((service, index) => ({
       ...base,
       sourceSaleId: `${payload.saleId}:${index}`,
       serviceName: service.name.trim().slice(0, 160),
@@ -90,11 +93,22 @@ export async function POST(request: Request) {
     }] : []),
   ];
 
-  await db.$transaction(rows.map((row) => db.serviceHistory.upsert({
-    where: { sourceSaleId: row.sourceSaleId },
-    create: row,
-    update: row,
-  })));
+  const incomingIds = rows.map((row) => row.sourceSaleId);
+  const existing = await db.serviceHistory.findMany({
+    where: { sourceSaleId: { startsWith: `${payload.saleId}:` } },
+    select: { userId: true },
+  });
+  if (existing.some((record) => record.userId !== user.id)) {
+    return Response.json({ error: "La venta ya pertenece a otro socio" }, { status: 409 });
+  }
+  await db.$transaction([
+    db.serviceHistory.deleteMany({ where: { userId: user.id, sourceSaleId: { startsWith: `${payload.saleId}:`, notIn: incomingIds } } }),
+    ...rows.map((row) => db.serviceHistory.upsert({
+      where: { sourceSaleId: row.sourceSaleId },
+      create: row,
+      update: row,
+    })),
+  ]);
   await syncServiceHistoryPoints(user.id);
   return Response.json({ ok: true, userId: user.id, serviceCount: rows.reduce((total, row) => total + row.quantity, 0) }, { headers: { "cache-control": "no-store" } });
 }
