@@ -64,6 +64,7 @@ export async function POST(request: Request) {
   const performedTime = eventDate && !Number.isNaN(eventDate.getTime()) ? eventDate.toISOString().slice(11, 19) : null;
   const base = {
     userId: user.id,
+    confirmedByCajaAt: new Date(),
     transactionNumber: payload.transactionNumber?.trim().slice(0, 80) || null,
     branchId: payload.branchId.slice(0, 100),
     branchName: payload.branchName.trim().slice(0, 160),

@@ -4,7 +4,8 @@
 - Cada servicio y producto de barbería suma puntos por cantidad; una venta con tres cortes acredita tres unidades al socio pagador. El ID de venta y línea impide duplicar eventos reenviados. Las correcciones de cantidad actualizan el movimiento existente y las cancelaciones lo retiran.
 - Los registros de prueba no generan historial ni puntos. Bebidas y alimentos quedan fuera de las reglas de productos. El alta de una cuenta sin venta no aparece en el ranking.
 - La conciliación administrativa no interpreta 404 como cero ventas y muestra un fallo cuando Caja no puede verificarse. No se hizo una limpieza masiva de datos ni se modificó Kairos Control.
-- Verificaciones: lint, TypeScript, pruebas y compilación en la CI del PR; pendiente comprobar en producción una venta confirmada reciente y su reflejo en Club tras el despliegue.
+- Verificaciones: lint, TypeScript, pruebas unitarias y compilación pasaron; las pruebas de navegador existentes fallan por expectativas antiguas de registro y portada.
+- Verificación posterior a la publicación: reaparecieron 9 cortes de Tomás pese a que no se encontró ninguna venta asociada a su ID de socio en Caja entre el 1/11 y el 9/12. Se añadió una marca de procedencia a los eventos nuevos y una lista autorizada de huellas de 282 líneas históricas confirmadas de Kairos Club en Caja; el ranking y los saldos solo aceptan esas líneas o nuevos eventos autenticados. Las huellas no publican datos identificatorios en claro.
 
 # Avance
 

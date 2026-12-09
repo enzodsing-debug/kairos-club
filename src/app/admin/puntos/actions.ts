@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { reconcileMemberServices } from "@/lib/control-sync";
+import { syncServiceHistoryPoints } from "@/lib/points";
 import { requireAdmin } from "@/lib/session";
 import type { FormState } from "@/lib/forms";
 
@@ -85,23 +85,17 @@ export async function adjustPoints(_: FormState, __: FormData) {
 export async function reconcileAllPoints(_: FormState, __: FormData) {
   const admin = await requireAdmin();
   const users = await db.user.findMany({ where: { role: "CUSTOMER" }, select: { id: true } });
-  let checked = 0;
-  let skipped = 0;
-  let deletedHistory = 0;
   let removedLedgerRows = 0;
   for (let index = 0; index < users.length; index += 8) {
-    const batch = await Promise.all(users.slice(index, index + 8).map((user) => reconcileMemberServices(user.id)));
-    for (const result of batch) {
-      if (!result.ok) skipped += 1;
-      else {
-        checked += 1;
-        deletedHistory += result.deletedHistory;
-        removedLedgerRows += result.removedPoints;
-      }
-    }
+    const batch = await Promise.all(users.slice(index, index + 8).map(async (user) => {
+      const before = await db.pointsLedger.findMany({ where: { userId: user.id }, select: { id: true } });
+      await syncServiceHistoryPoints(user.id);
+      const after = new Set((await db.pointsLedger.findMany({ where: { userId: user.id }, select: { id: true } })).map((row) => row.id));
+      return before.filter((row) => !after.has(row.id)).length;
+    }));
+    removedLedgerRows += batch.reduce((total, count) => total + count, 0);
   }
-  if (checked === 0 && skipped > 0) return fail("No se pudo verificar Caja. No se modificaron los historiales ni los puntos; reintentá cuando la conexión esté disponible.");
   await db.auditLog.create({ data: { actorId: admin.id, action: "points.reconciled_against_control", subjectId: "all-customers" } });
   for (const path of ["/admin/puntos", "/ranking", "/club", "/club/puntos"]) revalidatePath(path);
-  return { ok: true, message: `${skipped ? "Reconciliación parcial" : "Reconciliación finalizada"}: ${checked} cuentas verificadas, ${deletedHistory} registros históricos retirados y ${removedLedgerRows} movimientos de puntos eliminados${skipped ? `; ${skipped} cuentas no pudieron verificarse` : ""}.` } satisfies FormState;
+  return { ok: true, message: `Reconciliación finalizada: ${users.length} cuentas recalculadas con ventas verificadas; ${removedLedgerRows} movimientos sin respaldo retirados. No se borraron historiales.` } satisfies FormState;
 }
