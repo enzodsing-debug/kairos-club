@@ -35,9 +35,7 @@ export async function fetchMemberServiceRecords(memberId: string): Promise<Contr
   }
 }
 
-export async function reconcileMemberServices(userId: string) {
-  const records = await fetchMemberServiceRecords(userId);
-  if (!records) return { ok: false, deletedHistory: 0, removedPoints: 0 };
+export function sourceIdsFromControlRecords(records: ControlMemberServiceRecord[]) {
   const validSourceIds = new Set<string>();
   for (const sale of records) {
     if (!["SERVICE", "PRODUCT"].includes(sale.type)) continue;
@@ -46,9 +44,23 @@ export async function reconcileMemberServices(userId: string) {
       continue;
     }
     sale.items.forEach((item, index) => {
-      if (item.name?.trim() && Number.isInteger(item.quantity) && item.quantity > 0) validSourceIds.add(`${sale.id}:${index}`);
+      if (item.name?.trim() && Number.isInteger(item.quantity) && item.quantity > 0) {
+        validSourceIds.add(`${sale.id}:${index}`);
+      }
     });
   }
+  return validSourceIds;
+}
+
+export async function fetchMemberServiceSourceIds(memberId: string): Promise<Set<string> | null> {
+  const records = await fetchMemberServiceRecords(memberId);
+  return records ? sourceIdsFromControlRecords(records) : null;
+}
+
+export async function reconcileMemberServices(userId: string) {
+
+  const validSourceIds = await fetchMemberServiceSourceIds(userId);
+  if (!validSourceIds) return { ok: false, deletedHistory: 0, removedPoints: 0 };
   const history = await db.serviceHistory.findMany({ where: { userId }, select: { id: true, sourceSaleId: true } });
   const staleHistoryIds = history.filter((record) => !validSourceIds.has(record.sourceSaleId)).map((record) => record.id);
   if (staleHistoryIds.length) await db.serviceHistory.deleteMany({ where: { id: { in: staleHistoryIds } } });
