@@ -7,20 +7,33 @@ function addMonths(date: Date, months: number) {
   return result;
 }
 
-export function findPointRuleForService(name: string, rules: PointServiceRule[]) {
+export function findPointRuleForService(name: string, rules: PointServiceRule[], kind: "SERVICE" | "PRODUCT" = "SERVICE") {
   const normalized = normalizePointName(name);
-  const aliases = normalized.includes("corte jubilado") ? ["corte-jubilado"] :
-    normalized.includes("corte barba") ? ["corte-barba"] :
-    normalized.includes("alisado") ? ["alisado-corte"] :
-    normalized.includes("color") ? ["color-comun"] :
-    normalized.includes("global premium") ? ["global-premium"] :
-    normalized.includes("global") ? ["global"] :
-    normalized.includes("mechas premium") ? ["mechas-premium"] :
-    normalized.includes("mechas") ? ["mechas"] : [];
-  const aliased = aliases.map((slug) => rules.find((rule) => rule.slug === slug)).find(Boolean);
-  if (aliased) return aliased;
-  return rules.find((rule) => normalizePointName(rule.name) === normalized) ??
-    rules.find((rule) => normalized.includes(normalizePointName(rule.name)) || normalizePointName(rule.name).includes(normalized));
+  const premium = /premium/i.test(name);
+  const relevant = rules.filter((rule) => kind === "PRODUCT" ? rule.category === "Productos" : rule.category !== "Productos");
+  const exact = relevant.find((rule) => normalizePointName(rule.name) === normalized);
+  if (exact) return exact;
+
+  // Solo se reconocen prestaciones y productos de barbería. La coincidencia por
+  // subcadenas genéricas acreditaba consumos ajenos y servicios equivocados.
+  const slug = kind === "PRODUCT"
+    ? normalized.startsWith("cera ") || normalized === "cera" ? "cera"
+      : normalized.startsWith("polvo texturizador") ? "polvo-texturizador" : null
+    : normalized.includes("corte jubilado") ? "corte-jubilado"
+      : normalized.includes("corte barba") ? "corte-barba"
+      : normalized.includes("alisado") ? "alisado-corte"
+      : normalized.includes("corte color") || normalized.includes("color tintura") ? "color-comun"
+      : normalized.includes("global") && premium ? "global-premium"
+      : normalized.includes("global") ? "global"
+      : normalized.includes("mechas") && premium ? "mechas-premium"
+      : normalized.includes("mechas") ? "mechas"
+      : normalized === "barba" ? "barba"
+      : normalized === "corte" ? "corte" : null;
+  return slug ? relevant.find((rule) => rule.slug === slug) : undefined;
+}
+
+export function isCajaSourceSaleId(value: string) {
+  return /^sale_[a-f0-9-]{36}:(?:\d+|product)$/.test(value);
 }
 
 export async function getPointsConfiguration() {
@@ -41,9 +54,8 @@ export async function syncServiceHistoryPoints(userId: string) {
   const config = await getPointsConfiguration();
   const history = await db.serviceHistory.findMany({ where: { userId }, orderBy: { performedAt: "asc" } });
   const eligibleHistory = history.filter((record) =>
-    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && !!findPointRuleForService(record.serviceName, config.rules)
+    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && isCajaSourceSaleId(record.sourceSaleId) && !!findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")
   );
-  const eligibleHistoryIds = new Set(eligibleHistory.map((record) => record.id));
   const controlBranchIds = [...new Set(history.map((record) => record.branchId).filter((value): value is string => Boolean(value)))];
   const branches = controlBranchIds.length ? await db.branch.findMany({ where: { OR: [{ id: { in: controlBranchIds } }, { controlId: { in: controlBranchIds } }] }, select: { id: true, controlId: true } }) : [];
   const branchIds = new Map<string, string>();
@@ -51,34 +63,35 @@ export async function syncServiceHistoryPoints(userId: string) {
     branchIds.set(branch.id, branch.id);
     if (branch.controlId) branchIds.set(branch.controlId, branch.id);
   }
+  const eligibleHistoryIds = new Set(eligibleHistory.map((record) => record.id));
   const existing = await db.pointsLedger.findMany({ where: { userId }, select: { id: true, kind: true, sourceServiceHistoryId: true } });
   const staleIds = existing
     .filter((item) => item.kind !== "EARNED" || !item.sourceServiceHistoryId || !eligibleHistoryIds.has(item.sourceServiceHistoryId))
     .map((item) => item.id);
-  const synced = new Set(existing.filter((item) => item.kind === "EARNED" && item.sourceServiceHistoryId && eligibleHistoryIds.has(item.sourceServiceHistoryId)).map((item) => item.sourceServiceHistoryId));
-  const pending = eligibleHistory.flatMap((record) => {
-    if (synced.has(record.id)) return [];
-    const rule = findPointRuleForService(record.serviceName, config.rules);
-    if (!rule) return [];
-    return [{
+  const existingIds = new Set(existing.map((item) => item.sourceServiceHistoryId));
+  const updates = eligibleHistory.map((record) => {
+    const rule = findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")!;
+    const data = {
       userId,
       branchId: branchIds.get(record.branchId) ?? null,
       serviceRuleId: rule.id.startsWith("default-") ? null : rule.id,
-      sourceServiceHistoryId: record.id,
       kind: "EARNED",
       pointsDelta: rule.points * record.quantity,
       amountMinor: rule.priceMinor * record.quantity,
       note: `${record.quantity} × ${record.serviceName}`,
       expiresAt: addMonths(record.performedAt, config.settings.validityMonths)
-    }];
+    };
+    return db.pointsLedger.upsert({
+      where: { sourceServiceHistoryId: record.id },
+      create: { ...data, sourceServiceHistoryId: record.id },
+      update: data
+    });
   });
-  if (staleIds.length || pending.length) {
-    await db.$transaction([
-      ...(staleIds.length ? [db.pointsLedger.deleteMany({ where: { id: { in: staleIds } } })] : []),
-      ...pending.map((data) => db.pointsLedger.create({ data }))
-    ]);
-  }
-  return pending.length;
+  if (staleIds.length || updates.length) await db.$transaction([
+    ...(staleIds.length ? [db.pointsLedger.deleteMany({ where: { id: { in: staleIds } } })] : []),
+    ...updates
+  ]);
+  return eligibleHistory.filter((record) => !existingIds.has(record.id)).length;
 }
 
 export async function getPointsSnapshot(userId: string) {
