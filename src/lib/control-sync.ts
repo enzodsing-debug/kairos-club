@@ -26,7 +26,7 @@ export async function fetchMemberServiceRecords(memberId: string): Promise<Contr
       method: "GET", cache: "no-store", signal: AbortSignal.timeout(8000),
       headers: { authorization: `Bearer ${config.secret}` }
     });
-    if (response.status === 404) return [];
+    if (response.status === 404) return null; // Ruta o socio no disponible: nunca equivale a cero ventas.
     if (!response.ok) return null;
     const payload = await response.json() as { records?: ControlMemberServiceRecord[] };
     return Array.isArray(payload.records) ? payload.records : null;

@@ -21,9 +21,9 @@ test("los tokens opacos tienen 256 bits de entropía y se guardan como digest", 
 });
 
 test("los datos opcionales vacíos se normalizan y se prohíben fechas futuras", () => {
-  const profile = { firstName: " Ana ", lastName: "Díaz", phone: "", preferredBranchId: "", birthDate: "" };
+  const profile = { firstName: " Ana ", lastName: "Díaz", phone: "", preferredBranchId: "", favoriteBarberId: "", birthDate: "" };
   assert.deepEqual(profileSchema.parse(profile), {
-    firstName: "Ana", lastName: "Díaz", phone: null, preferredBranchId: null, birthDate: null
+    firstName: "Ana", lastName: "Díaz", phone: null, preferredBranchId: null, favoriteBarberId: null, birthDate: null
   });
   assert.equal(profileSchema.safeParse({ ...profile, birthDate: "2999-05-04" }).success, false);
 });
