@@ -5,7 +5,7 @@
 - Los registros de prueba no generan historial ni puntos. Bebidas y alimentos quedan fuera de las reglas de productos. El alta de una cuenta sin venta no aparece en el ranking.
 - La conciliación administrativa no interpreta 404 como cero ventas y muestra un fallo cuando Caja no puede verificarse. No se hizo una limpieza masiva de datos ni se modificó Kairos Control.
 - Verificaciones: lint, TypeScript, pruebas unitarias y compilación pasaron; las pruebas de navegador existentes fallan por expectativas antiguas de registro y portada.
-- Verificación posterior a la publicación: reaparecieron 9 cortes de Tomás pese a que no se encontró ninguna venta asociada a su ID de socio en Caja entre el 1/11 y el 9/12. Se añadió una marca de procedencia a los eventos nuevos y una lista autorizada de huellas de 282 líneas históricas confirmadas de Kairos Club en Caja; el ranking y los saldos solo aceptan esas líneas o nuevos eventos autenticados. Las huellas no publican datos identificatorios en claro.
+- Verificación posterior a la publicación: reaparecieron 9 cortes de Tomás pese a que no se encontró ninguna venta asociada a su ID de socio en Caja entre el 1/11 y el 9/12. Se añadió una marca de procedencia a los eventos nuevos y una lista autorizada de huellas de 282 líneas históricas confirmadas de Kairos Club en Caja; el ranking y los saldos solo aceptan esas líneas o nuevos eventos autenticados. Las huellas no publican datos identificatorios en claro. En la web publicada Tomás ya no aparece; Francisco Matheu figura con 2 cortes y 40 puntos, coincidiendo con la venta de dos unidades observada en Caja.
 
 # Avance
 
