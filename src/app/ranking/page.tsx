@@ -1,7 +1,7 @@
 import { PageHeading } from "@/components/shell";
 import { LiveRanking } from "@/components/live-ranking";
 import { db } from "@/lib/db";
-import { wasVerifiedInCaja } from "@/lib/verified-caja-history";
+import { isExcludedTestLine, wasVerifiedInCaja } from "@/lib/verified-caja-history";
 import { findPointRuleForService, getPointsConfiguration, isCajaSourceSaleId } from "@/lib/points";
 import { serviceDefinitions } from "@/lib/service-catalog";
 
@@ -47,7 +47,7 @@ export default async function Ranking() {
   });
   const rows = new Map<string, RankingRow>();
   for (const record of records) {
-    if (!isCajaSourceSaleId(record.sourceSaleId) || (record.confirmedByCajaAt === null && !wasVerifiedInCaja(record))) continue;
+    if (!isCajaSourceSaleId(record.sourceSaleId) || isExcludedTestLine(record) || (record.confirmedByCajaAt === null && !wasVerifiedInCaja(record))) continue;
     const kind = record.kind as "SERVICE" | "PRODUCT";
     const rule = findPointRuleForService(record.serviceName, points.rules, kind);
     if (!rule) continue;
