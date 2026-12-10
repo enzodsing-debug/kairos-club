@@ -79,8 +79,10 @@ export async function chooseAutomaticBarber(input: {
     where: {
       campaignId: input.campaignId,
       localDate: parsed,
-      status: "CONFIRMED",
-      OR: [{ holdUntil: null }, { holdUntil: { gt: new Date() } }]
+      OR: [
+        { status: "CONFIRMED" },
+        { status: "HOLD", holdUntil: { gt: new Date() } }
+      ]
     },
     select: { barberId: true, startMinutes: true, durationMinutes: true }
   });
