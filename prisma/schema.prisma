@@ -195,6 +195,7 @@ model AuditLog {
 }
 
 enum BookingStatus {
+  HOLD
   CONFIRMED
   CANCELLED
 }
