@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { syncBooking, syncMember } from "@/lib/control-sync";
+import { mercadoPagoConfigured } from "@/lib/mercado-pago";
 import { requireAdmin } from "@/lib/session";
 import { campaignSlug, reservationBranchDefaults, reservationDefaults, validateCampaignConfig, matchesBarberAlias } from "@/lib/reservation-campaign";
 import type { FormState } from "@/lib/forms";
@@ -41,6 +42,7 @@ export async function saveReservationCampaign(_previous: FormState, data: FormDa
     publicEnabled
   });
   if (errors.length) return { message: errors.join(" ") };
+  if (publicEnabled && !mercadoPagoConfigured()) return { message: "No se puede publicar la agenda hasta configurar Mercado Pago, el webhook y APP_URL." };
 
   const service = await db.service.findUnique({ where: { slug: reservationDefaults.serviceSlug }, select: { id: true } });
   if (!service) return { message: "No se encontró el servicio Corte en el catálogo." };
@@ -70,11 +72,11 @@ export async function saveReservationCampaign(_previous: FormState, data: FormDa
       slug: campaignSlug(date), name: `Campaña Corte ${date}`, startsOn: new Date(`${date}T00:00:00.000Z`),
       endsOn: new Date(`${date}T00:00:00.000Z`), timezone: "America/Argentina/Buenos_Aires",
       startMinutes, endMinutes, basePriceMinor, reservationFeeMinor, depositMinor, retentionMinutes,
-      publicEnabled: false, serviceId: service.id
+      publicEnabled, serviceId: service.id
     },
     update: {
       name: `Campaña Corte ${date}`, startMinutes, endMinutes, basePriceMinor, reservationFeeMinor,
-      depositMinor, retentionMinutes, publicEnabled: false, serviceId: service.id
+      depositMinor, retentionMinutes, publicEnabled, serviceId: service.id
     },
     select: { id: true }
   });
@@ -85,7 +87,7 @@ export async function saveReservationCampaign(_previous: FormState, data: FormDa
     });
   });
   revalidatePath("/admin/turnos");
-  return { ok: true, message: `Campaña ${date} guardada. La agenda pública continúa pausada hasta configurar el cobro.` };
+  return { ok: true, message: `Campaña ${date} guardada. ${publicEnabled ? "Agenda pública habilitada." : "Agenda pública pausada."}` };
 }
 
 export async function retryBookings() {

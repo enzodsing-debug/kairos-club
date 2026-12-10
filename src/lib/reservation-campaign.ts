@@ -56,8 +56,8 @@ export const reservationDefaults = {
   serviceSlug: "corte",
   serviceName: "Corte",
   basePriceMinor: 2000000,
-  reservationFeeMinor: null,
-  depositMinor: null,
+  reservationFeeMinor: 500000,
+  depositMinor: 1250000,
   retentionMinutes: 10,
   startMinutes: 420,
   endMinutes: 600,
@@ -100,7 +100,6 @@ export function validateCampaignConfig(config: {
   if (config.depositMinor === null || config.depositMinor <= 0) errors.push("Falta definir la seña.");
   if (config.depositMinor !== null && config.basePriceMinor !== null && config.depositMinor > config.basePriceMinor + (config.reservationFeeMinor ?? 0)) errors.push("La seña no puede superar el total de la reserva.");
   if (!Number.isInteger(config.retentionMinutes) || config.retentionMinutes < 1 || config.retentionMinutes > 60) errors.push("La retención debe estar entre 1 y 60 minutos.");
-  if (config.publicEnabled) errors.push("La publicación queda bloqueada hasta configurar un proveedor o validación de pago.");
   return errors;
 }
 

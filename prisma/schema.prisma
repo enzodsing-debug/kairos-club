@@ -195,6 +195,7 @@ model AuditLog {
 }
 
 enum BookingStatus {
+  HOLD
   CONFIRMED
   CANCELLED
 }
@@ -236,6 +237,7 @@ model Booking {
   cancelledAt         DateTime?
   syncState           BookingSyncState @default(PENDING)
   syncedAt            DateTime?
+  payments            BookingPayment[]
 
   @@index([barberId, localDate, status])
   @@index([userId, localDate])
@@ -282,6 +284,27 @@ model BookingProfessionalRule {
 
   @@unique([campaignId, barberId])
   @@index([campaignId, enabled, priority])
+}
+
+model BookingPayment {
+  id                String   @id @default(cuid())
+  bookingId         String
+  booking           Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  provider          String   @default("MERCADO_PAGO")
+  providerOrderId   String?  @unique
+  providerPaymentId String?  @unique
+  idempotencyKey    String   @unique
+  amountMinor       Int
+  currency          String   @default("ARS")
+  status            String   @default("PENDING")
+  checkoutUrl       String?
+  failureReason     String?
+  approvedAt        DateTime?
+  lastWebhookAt     DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([bookingId, status])
 }
 
 model ServiceHistory {
