@@ -27,13 +27,13 @@ export default async function Club() {
     <div className="grid-two">
       <article className="membership"><div className="membership-copy"><p className="eyebrow">Tu Kairos Club</p><h2>{profile.firstName} {profile.lastName}</h2>
         {favorite && <p>Barbero favorito: {favorite}</p>}
-      </div><div className="membership-points"><span>Puntos acumulados</span><strong>{pointsSnapshot.balance.toLocaleString("es-AR")}</strong><small>puntos disponibles</small></div>
+      </div><div className="membership-points"><span>Tus puntos</span><strong>{pointsSnapshot.balance.toLocaleString("es-AR")}</strong><small>puntos acumulados</small><Link className="membership-action" href="#historial-servicios">Mis servicios</Link></div>
       </article>
       <div className="stack">
         <Link className="action-card" href="/turnos"><CalendarDays className="accent" aria-hidden /><h2>Reservar turno</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/sucursales"><MapPin className="accent" aria-hidden /><h2>Ver sucursales</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/barberos"><Scissors className="accent" aria-hidden /><h2>Conocer barberos</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
-        <Link className="action-card" href="/club/puntos"><Sparkles className="accent" aria-hidden /><h2>KAIROS POINTS</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
+        <Link className="action-card" href="/club/puntos"><Sparkles className="accent" aria-hidden /><h2>Tus puntos Kairos</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
         <Link className="action-card" href="/club/perfil"><UserRound className="accent" aria-hidden /><h2>Editar perfil</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
       </div>
     </div>
@@ -42,7 +42,7 @@ export default async function Club() {
         {booking.status === "CONFIRMED" && booking.localDate >= dateAtUtc(localToday())! && <form action={cancelBooking}><input type="hidden" name="id" value={booking.id} /><button className="button outline" type="submit">Cancelar</button></form>}
       </article>)}
     </section>
-    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, transactionNumber: record.transactionNumber, serviceName: record.serviceName, kind: record.kind, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10), performedTime: record.performedTime, paymentMethod: record.paymentMethod }))} />
+    <div id="historial-servicios"><ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, transactionNumber: record.transactionNumber, serviceName: record.serviceName, kind: record.kind, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10), performedTime: record.performedTime, paymentMethod: record.paymentMethod }))} /></div>
     {!emailVerifiedAt && mailConfig() && <ActionForm className="panel" action={requestVerification} submit="Reenviar enlace">
       <p>Revisá tu bandeja para verificar tu email.</p><input type="hidden" name="email" value={email} />
     </ActionForm>}
