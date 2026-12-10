@@ -19,7 +19,8 @@ export function isExcludedTestLine(record: {
   serviceName: string;
   quantity: number;
 }) {
-  const key = [record.userId, record.sourceSaleId, record.kind, normalizePointName(record.serviceName), record.quantity].join("|");
+  // La venta sigue siendo de prueba si Caja corrige luego el nombre o la cantidad.
+  const key = [record.userId, record.sourceSaleId, "SERVICE", "corte", 1].join("|");
   return excludedTestLineHashes.has(createHash("sha256").update(key).digest("hex"));
 }
 
