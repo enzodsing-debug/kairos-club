@@ -1,6 +1,7 @@
 "use server";
 
 import { Prisma } from "@/generated/prisma/client";
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -49,7 +50,9 @@ export async function reserve(form: FormData) {
       });
     if (!selected) redirect("/turnos?error=ocupado");
     barberId = selected.barberId;
-    durationMinutes = "durationMinutes" in selected ? selected.durationMinutes : campaign.rules.find((rule) => rule.barberId === barberId)?.durationMinutes ?? 30;
+    durationMinutes = "durationMinutes" in selected
+      ? selected.durationMinutes
+      : campaign.rules.find((rule) => rule.barberId === barberId)?.durationMinutes ?? 30;
     serviceId = campaign.serviceId ?? undefined;
     priceBaseMinor = campaign.basePriceMinor ?? undefined;
     reservationFeeMinor = campaign.reservationFeeMinor ?? 500000;
@@ -72,9 +75,20 @@ export async function reserve(form: FormData) {
     const booking = await db.$transaction(async (tx) => {
       const created = await tx.booking.create({
         data: {
-          userId: user.id, branchId: barber.branchId, barberId, localDate: parsed, startMinutes: minutes,
-          durationMinutes, assignmentMode, serviceId, campaignId: campaign?.id,
-          priceBaseMinor, reservationFeeMinor, depositMinor, totalPriceMinor, balanceMinor,
+          userId: user.id,
+          branchId: barber.branchId,
+          barberId,
+          localDate: parsed,
+          startMinutes: minutes,
+          durationMinutes,
+          assignmentMode,
+          serviceId,
+          campaignId: campaign?.id,
+          priceBaseMinor,
+          reservationFeeMinor,
+          depositMinor,
+          totalPriceMinor,
+          balanceMinor,
           status: campaign ? "HOLD" : "CONFIRMED",
           holdUntil: campaign ? new Date(Date.now() + (campaign.retentionMinutes ?? 10) * 60_000) : null,
           paymentStatus: campaign ? "PENDING" : "NOT_REQUIRED"
@@ -101,8 +115,10 @@ export async function reserve(form: FormData) {
     redirect("/club?reserva=confirmada");
   }
 
+  const idempotencyKey = randomUUID();
+  let order: Awaited<ReturnType<typeof createMercadoPagoOrder>>;
   try {
-    const order = await createMercadoPagoOrder({
+    order = await createMercadoPagoOrder({
       bookingId,
       amountMinor: depositMinor!,
       title: `Seña de turno · ${barber.branch.name}`,
@@ -111,36 +127,49 @@ export async function reserve(form: FormData) {
         firstName: user.profile?.firstName ?? "Cliente",
         lastName: user.profile?.lastName ?? "Kairos"
       },
-      idempotencyKey: crypto.randomUUID()
+      idempotencyKey
     });
-    await db.$transaction(async (tx) => {
-      await tx.bookingPayment.create({
-        data: {
-          bookingId, idempotencyKey: crypto.randomUUID(), providerOrderId: order.orderId,
-          amountMinor: depositMinor!, checkoutUrl: order.checkoutUrl, status: "PENDING"
-        }
-      });
-      await tx.booking.update({ where: { id: bookingId }, data: { paymentReference: order.orderId } });
-    });
-    redirect(order.checkoutUrl);
   } catch {
     await db.booking.update({ where: { id: bookingId }, data: { status: "CANCELLED", cancelledAt: new Date(), paymentStatus: "FAILED" } });
     redirect("/turnos?error=pago");
   }
+
+  try {
+    await db.$transaction(async (tx) => {
+      await tx.bookingPayment.create({
+        data: {
+          bookingId,
+          idempotencyKey,
+          providerOrderId: order.orderId,
+          amountMinor: depositMinor!,
+          checkoutUrl: order.checkoutUrl,
+          status: "PENDING"
+        }
+      });
+      await tx.booking.update({ where: { id: bookingId }, data: { paymentReference: order.orderId } });
+    });
+  } catch {
+    await db.booking.update({ where: { id: bookingId }, data: { status: "CANCELLED", cancelledAt: new Date(), paymentStatus: "FAILED" } });
+    redirect("/turnos?error=pago");
+  }
+
+  redirect(order.checkoutUrl);
 }
 
 export async function cancelBooking(form: FormData) {
   const user = await requireCustomer();
   const id = String(form.get("id") ?? "");
-  const cancelled = await db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
+    const current = await tx.booking.findFirst({ where: { id, userId: user.id, status: { in: ["CONFIRMED", "HOLD"] }, localDate: { gte: dateAtUtc(bookingDates()[0])! } }, select: { status: true } });
+    if (!current) return { changed: false, shouldSync: false };
     const changed = await tx.booking.updateMany({
       where: { id, userId: user.id, status: { in: ["CONFIRMED", "HOLD"] }, localDate: { gte: dateAtUtc(bookingDates()[0])! } },
       data: { status: "CANCELLED", cancelledAt: new Date(), paymentStatus: "CANCELLED" }
     });
     if (changed.count) await tx.auditLog.create({ data: { actorId: user.id, action: "booking.cancelled", subjectId: id } });
-    return changed.count > 0;
+    return { changed: changed.count > 0, shouldSync: changed.count > 0 && current.status === "CONFIRMED" };
   });
-  if (cancelled) {
+  if (result.shouldSync) {
     await db.booking.update({ where: { id }, data: { syncState: "PENDING", syncedAt: null } });
     await syncBooking(id);
   }
