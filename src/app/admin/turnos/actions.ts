@@ -8,7 +8,9 @@ import { campaignSlug, reservationBranchDefaults, reservationDefaults, validateC
 import type { FormState } from "@/lib/forms";
 
 function amountInMinor(value: FormDataEntryValue | null) {
-  const amount = Number(String(value ?? "").replace(",", "."));
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const amount = Number(raw.replace(",", "."));
   return Number.isFinite(amount) && amount >= 0 ? Math.round(amount * 100) : null;
 }
 
