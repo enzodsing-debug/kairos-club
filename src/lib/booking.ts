@@ -2,7 +2,7 @@ export const slotMinutes = 30;
 export const zone = "America/Argentina/Buenos_Aires";
 export const bookingEnabled = true;
 export const bookingHoldMinutes = 30;
-const specialBookingDates = ["2026-12-24", "2026-12-31"] as const;
+const specialBookingDates: string[] = ["2026-12-24", "2026-12-31"];
 
 export function localToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);

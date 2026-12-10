@@ -34,6 +34,8 @@ model User {
   serviceHistory  ServiceHistory[]
   memberSyncState BookingSyncState @default(PENDING)
   memberSyncedAt   DateTime?
+  pointsLedger     PointsLedger[]
+  pointsRedemptions PointsRedemption[]
 }
 
 model Profile {
@@ -105,6 +107,8 @@ model Branch {
   services    BranchService[]
   barbers     Barber[]
   bookings    Booking[]
+  pointsCampaigns PointsCampaign[]
+  pointsLedger    PointsLedger[]
 }
 
 model Barber {
@@ -122,6 +126,7 @@ model Barber {
   displayOrder Int       @default(0)
   fans         Profile[]
   bookings     Booking[]
+  pointsCampaigns PointsCampaign[]
 
   @@index([branchId, active, displayOrder])
 }
@@ -149,8 +154,109 @@ model Service {
   displayOrder     Int             @default(0)
   branches         BranchService[]
   bookings         Booking[]
+  pointsCampaigns  PointsCampaign[]
 
   @@index([categoryId, displayOrder])
+}
+
+model PointsSettings {
+  id               String   @id
+  pointsPerThousand Int      @default(1)
+  validityMonths   Int      @default(18)
+  updatedAt        DateTime @updatedAt
+}
+
+model PointsServiceRule {
+  id           String @id
+  slug         String @unique
+  name         String
+  category     String
+  priceMinor   Int
+  points       Int
+  active       Boolean @default(true)
+  displayOrder Int @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  campaigns    PointsCampaign[]
+  ledger       PointsLedger[]
+}
+
+model PointsReward {
+  id           String @id
+  name         String
+  description  String?
+  pointsCost   Int
+  active       Boolean @default(true)
+  displayOrder Int @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  redemptions  PointsRedemption[]
+}
+
+model PointsBonus {
+  id           String @id
+  action       String
+  points       Int
+  active       Boolean @default(true)
+  displayOrder Int @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model PointsCampaign {
+  id           String @id
+  name         String
+  description  String?
+  extraPoints  Int
+  branchId     String?
+  branch       Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  barberId     String?
+  barber       Barber? @relation(fields: [barberId], references: [id], onDelete: SetNull)
+  serviceId    String?
+  service      PointsServiceRule? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  weekday      Int?
+  startsAt     DateTime?
+  endsAt       DateTime?
+  active       Boolean @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([active, startsAt, endsAt])
+}
+
+model PointsLedger {
+  id                     String @id
+  userId                 String
+  user                   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  branchId               String?
+  branch                 Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  serviceRuleId          String?
+  serviceRule            PointsServiceRule? @relation(fields: [serviceRuleId], references: [id], onDelete: SetNull)
+  sourceServiceHistoryId String? @unique
+  sourceServiceHistory   ServiceHistory? @relation(fields: [sourceServiceHistoryId], references: [id], onDelete: SetNull)
+  kind                   String
+  pointsDelta            Int
+  amountMinor            Int?
+  note                   String?
+  expiresAt              DateTime?
+  createdAt              DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([userId, expiresAt])
+}
+
+model PointsRedemption {
+  id          String @id
+  userId      String
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rewardId    String
+  reward      PointsReward @relation(fields: [rewardId], references: [id], onDelete: Restrict)
+  points      Int
+  status      String @default("PENDING")
+  createdAt   DateTime @default(now())
+  reversedAt  DateTime?
+
+  @@index([userId, createdAt])
 }
 
 model BranchService {
@@ -243,7 +349,10 @@ model ServiceHistory {
   productName      String?
   productQuantity  Int      @default(0)
   paymentMethod    String?
+  confirmedByCajaAt DateTime?
   createdAt        DateTime @default(now())
+
+  pointsLedger PointsLedger?
 
   @@index([userId, performedAt])
 }
