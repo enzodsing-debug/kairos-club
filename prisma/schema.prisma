@@ -237,6 +237,7 @@ model Booking {
   cancelledAt         DateTime?
   syncState           BookingSyncState @default(PENDING)
   syncedAt            DateTime?
+  payments            BookingPayment[]
 
   @@index([barberId, localDate, status])
   @@index([userId, localDate])
