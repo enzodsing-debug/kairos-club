@@ -1,7 +1,7 @@
 export const slotMinutes = 30;
 export const zone = "America/Argentina/Buenos_Aires";
 // Temporary public switch. Keep the booking routes and data in place for reactivation.
-export const bookingEnabled = false;
+export const bookingEnabled = process.env.KAIROS_BOOKING_ENABLED === "1";
 
 export function localToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
