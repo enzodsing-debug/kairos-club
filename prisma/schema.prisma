@@ -126,6 +126,7 @@ model Barber {
   displayOrder Int       @default(0)
   fans         Profile[]
   bookings     Booking[]
+  bookingRules BookingProfessionalRule[]
   pointsCampaigns PointsCampaign[]
 
   @@index([branchId, active, displayOrder])
@@ -153,6 +154,8 @@ model Service {
   bookingAvailable Boolean         @default(false)
   displayOrder     Int             @default(0)
   branches         BranchService[]
+  bookings         Booking[]
+  bookingCampaigns BookingCampaign[]
 
   @@index([categoryId, displayOrder])
 }
@@ -202,23 +205,83 @@ enum BookingSyncState {
 }
 
 model Booking {
-  id           String        @id @default(cuid())
-  userId       String
-  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  branchId     String
-  branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
-  barberId     String
-  barber       Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
-  localDate    DateTime      @db.Date
-  startMinutes Int
-  status       BookingStatus @default(CONFIRMED)
-  createdAt    DateTime      @default(now())
-  cancelledAt  DateTime?
-  syncState    BookingSyncState @default(PENDING)
-  syncedAt     DateTime?
+  id                  String        @id @default(cuid())
+  userId              String
+  user                User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  branchId            String
+  branch              Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  barberId            String
+  barber              Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  campaignId          String?
+  campaign            BookingCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  serviceId           String?
+  service             Service?      @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  localDate           DateTime      @db.Date
+  startMinutes        Int
+  durationMinutes     Int           @default(30)
+  assignmentMode      String        @default("EXPLICIT")
+  priceBaseMinor      Int?
+  reservationFeeMinor Int?
+  depositMinor        Int?
+  totalPriceMinor     Int?
+  balanceMinor        Int?
+  paymentStatus       String        @default("NOT_REQUIRED")
+  paymentReference    String?
+  holdUntil           DateTime?
+  attendanceStatus    String        @default("PENDING")
+  status              BookingStatus @default(CONFIRMED)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  confirmedAt         DateTime?
+  cancelledAt         DateTime?
+  syncState           BookingSyncState @default(PENDING)
+  syncedAt            DateTime?
 
   @@index([barberId, localDate, status])
   @@index([userId, localDate])
+  @@index([campaignId, localDate, status])
+  @@index([holdUntil, status])
+}
+
+model BookingCampaign {
+  id                 String   @id @default(cuid())
+  slug               String   @unique
+  name               String
+  startsOn           DateTime @db.Date
+  endsOn             DateTime @db.Date
+  timezone           String   @default("America/Argentina/Buenos_Aires")
+  startMinutes       Int
+  endMinutes         Int
+  basePriceMinor     Int?
+  reservationFeeMinor Int?
+  depositMinor       Int?
+  retentionMinutes   Int      @default(10)
+  publicEnabled      Boolean  @default(false)
+  serviceId          String?
+  service            Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  rules              BookingProfessionalRule[]
+  bookings           Booking[]
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([startsOn, endsOn, publicEnabled])
+}
+
+model BookingProfessionalRule {
+  id                 String   @id @default(cuid())
+  campaignId         String
+  campaign           BookingCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  barberId           String
+  barber             Barber  @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  durationMinutes    Int
+  reservableSlots    Int
+  walkInSlots        Int      @default(0)
+  priority           Int      @default(1)
+  enabled            Boolean  @default(true)
+  lastAutoAssignedAt DateTime?
+
+  @@unique([campaignId, barberId])
+  @@index([campaignId, enabled, priority])
 }
 
 model ServiceHistory {
