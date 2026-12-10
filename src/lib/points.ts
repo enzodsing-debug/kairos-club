@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { wasVerifiedInCaja } from "./verified-caja-history";
+import { isExcludedTestLine, wasVerifiedInCaja } from "./verified-caja-history";
 import { defaultPointRewards, defaultPointServiceRules, defaultPointsSettings, normalizePointName, type PointReward, type PointServiceRule } from "./points-catalog";
 
 function addMonths(date: Date, months: number) {
@@ -57,7 +57,7 @@ export async function syncServiceHistoryPoints(userId: string) {
   const config = await getPointsConfiguration();
   const history = await db.serviceHistory.findMany({ where: { userId }, orderBy: { performedAt: "asc" } });
   const eligibleHistory = history.filter((record) =>
-    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && isCajaSourceSaleId(record.sourceSaleId) && (record.confirmedByCajaAt !== null || wasVerifiedInCaja(record)) && !!findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")
+    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && isCajaSourceSaleId(record.sourceSaleId) && !isExcludedTestLine(record) && (record.confirmedByCajaAt !== null || wasVerifiedInCaja(record)) && !!findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")
   );
   const controlBranchIds = [...new Set(history.map((record) => record.branchId).filter((value): value is string => Boolean(value)))];
   const branches = controlBranchIds.length ? await db.branch.findMany({ where: { OR: [{ id: { in: controlBranchIds } }, { controlId: { in: controlBranchIds } }] }, select: { id: true, controlId: true } }) : [];
