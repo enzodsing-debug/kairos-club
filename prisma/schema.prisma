@@ -154,7 +154,6 @@ model Service {
   displayOrder     Int             @default(0)
   branches         BranchService[]
   bookings         Booking[]
-  pointsCampaigns  PointsCampaign[]
 
   @@index([categoryId, displayOrder])
 }
