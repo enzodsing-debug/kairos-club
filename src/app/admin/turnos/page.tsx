@@ -32,7 +32,7 @@ export default async function AdminBookings() {
   const campaignFor = (date: string) => campaigns.find((campaign) => campaign.slug === `corte-${date}`);
   return <section className="container page admin">
     <PageHeading kicker="Administración" title="Agenda inteligente de turnos">
-      <p>Configurá campañas, cupos y reglas sin publicar reservas hasta definir el cobro.</p>
+      <p>Configurá campañas, cupos, reglas y valores del checkout de Mercado Pago.</p>
     </PageHeading>
     <Link href="/admin">← Volver al panel</Link>
     <article className="panel">
@@ -51,18 +51,18 @@ export default async function AdminBookings() {
         const campaign = campaignFor(date);
         return <article className="panel" key={date}>
           <h2>Campaña del {date.split("-").reverse().join("/")}</h2>
-          <p className="muted">Servicio: Corte · Precio base sugerido: $20.000. El adicional y la seña quedan pendientes de definición.</p>
+          <p className="muted">Servicio: Corte · Precio base $20.000 + adicional de reserva $5.000 · seña del 50%: $12.500.</p>
           <ActionForm action={saveReservationCampaign} submit="Guardar configuración">
             <input type="hidden" name="date" value={date} />
             <div className="grid-cards">
               <Field label="Precio base (ARS)" name="basePrice" type="number" min="1" defaultValue={pesos(campaign?.basePriceMinor, "20000")} />
-              <Field label="Adicional por reserva (ARS)" name="reservationFee" type="number" min="0" defaultValue={pesos(campaign?.reservationFeeMinor)} placeholder="Pendiente" />
-              <Field label="Seña (ARS)" name="deposit" type="number" min="1" defaultValue={pesos(campaign?.depositMinor)} placeholder="Pendiente" />
+              <Field label="Adicional por reserva (ARS)" name="reservationFee" type="number" min="0" defaultValue={pesos(campaign?.reservationFeeMinor, pesos(reservationDefaults.reservationFeeMinor))} />
+              <Field label="Seña (ARS)" name="deposit" type="number" min="1" defaultValue={pesos(campaign?.depositMinor, pesos(reservationDefaults.depositMinor))} />
               <Field label="Inicio (minutos desde 00:00)" name="startMinutes" type="number" min="0" max="1439" defaultValue={String(campaign?.startMinutes ?? reservationDefaults.startMinutes)} />
               <Field label="Fin (minutos desde 00:00)" name="endMinutes" type="number" min="1" max="1440" defaultValue={String(campaign?.endMinutes ?? reservationDefaults.endMinutes)} />
               <Field label="Retención de reserva (minutos)" name="retentionMinutes" type="number" min="1" max="60" defaultValue={String(campaign?.retentionMinutes ?? reservationDefaults.retentionMinutes)} />
             </div>
-            <Check name="publicEnabled" defaultChecked={campaign?.publicEnabled ?? false}>Solicitar publicación pública (queda bloqueada hasta configurar el pago)</Check>
+            <Check name="publicEnabled" defaultChecked={campaign?.publicEnabled ?? false}>Publicación pública (se habilita solo con credenciales y webhook verificados)</Check>
           </ActionForm>
           <p className="muted">Estado actual: {campaign?.publicEnabled ? "Publicada" : "No publicada"} · {campaign ? `${campaign.rules.length} reglas guardadas` : "Usa la configuración base de los barberos"}</p>
         </article>;
