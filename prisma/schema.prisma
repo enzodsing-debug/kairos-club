@@ -284,6 +284,27 @@ model BookingProfessionalRule {
   @@index([campaignId, enabled, priority])
 }
 
+model BookingPayment {
+  id                String   @id @default(cuid())
+  bookingId         String
+  booking           Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  provider          String   @default("MERCADO_PAGO")
+  providerOrderId   String?  @unique
+  providerPaymentId String?  @unique
+  idempotencyKey    String   @unique
+  amountMinor       Int
+  currency          String   @default("ARS")
+  status            String   @default("PENDING")
+  checkoutUrl       String?
+  failureReason     String?
+  approvedAt        DateTime?
+  lastWebhookAt     DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([bookingId, status])
+}
+
 model ServiceHistory {
   id            String   @id @default(cuid())
   userId        String
