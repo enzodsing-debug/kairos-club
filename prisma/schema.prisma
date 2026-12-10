@@ -166,7 +166,7 @@ model PointsSettings {
 }
 
 model PointsServiceRule {
-  id           String @id
+  id           String @id @default(cuid())
   slug         String @unique
   name         String
   category     String
@@ -181,7 +181,7 @@ model PointsServiceRule {
 }
 
 model PointsReward {
-  id           String @id
+  id           String @id @default(cuid())
   name         String
   description  String?
   pointsCost   Int
@@ -193,7 +193,7 @@ model PointsReward {
 }
 
 model PointsBonus {
-  id           String @id
+  id           String @id @default(cuid())
   action       String
   points       Int
   active       Boolean @default(true)
@@ -203,7 +203,7 @@ model PointsBonus {
 }
 
 model PointsCampaign {
-  id           String @id
+  id           String @id @default(cuid())
   name         String
   description  String?
   extraPoints  Int
@@ -224,7 +224,7 @@ model PointsCampaign {
 }
 
 model PointsLedger {
-  id                     String @id
+  id                     String @id @default(cuid())
   userId                 String
   user                   User @relation(fields: [userId], references: [id], onDelete: Cascade)
   branchId               String?
@@ -245,7 +245,7 @@ model PointsLedger {
 }
 
 model PointsRedemption {
-  id          String @id
+  id          String @id @default(cuid())
   userId      String
   user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
   rewardId    String
