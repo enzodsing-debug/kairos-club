@@ -32,8 +32,6 @@ model User {
   auditLogs       AuditLog[]
   bookings        Booking[]
   serviceHistory  ServiceHistory[]
-  pointsLedger    PointsLedger[]
-  pointsRedemptions PointsRedemption[]
   memberSyncState BookingSyncState @default(PENDING)
   memberSyncedAt   DateTime?
 }
@@ -107,8 +105,6 @@ model Branch {
   services    BranchService[]
   barbers     Barber[]
   bookings    Booking[]
-  pointsLedger PointsLedger[]
-  pointsCampaigns PointsCampaign[]
 }
 
 model Barber {
@@ -126,7 +122,6 @@ model Barber {
   displayOrder Int       @default(0)
   fans         Profile[]
   bookings     Booking[]
-  pointsCampaigns PointsCampaign[]
 
   @@index([branchId, active, displayOrder])
 }
@@ -153,6 +148,7 @@ model Service {
   bookingAvailable Boolean         @default(false)
   displayOrder     Int             @default(0)
   branches         BranchService[]
+  bookings         Booking[]
 
   @@index([categoryId, displayOrder])
 }
@@ -192,8 +188,10 @@ model AuditLog {
 }
 
 enum BookingStatus {
+  PENDING_PAYMENT
   CONFIRMED
   CANCELLED
+  EXPIRED
 }
 
 enum BookingSyncState {
@@ -209,16 +207,23 @@ model Booking {
   branch       Branch        @relation(fields: [branchId], references: [id], onDelete: Restrict)
   barberId     String
   barber       Barber        @relation(fields: [barberId], references: [id], onDelete: Restrict)
+  serviceId    String?
+  service      Service?      @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  serviceName  String?
+  amountMinor  Int?
+  depositMinor Int?
   localDate    DateTime      @db.Date
   startMinutes Int
-  status       BookingStatus @default(CONFIRMED)
+  status       BookingStatus @default(PENDING_PAYMENT)
   createdAt    DateTime      @default(now())
   cancelledAt  DateTime?
+  expiresAt    DateTime?
   syncState    BookingSyncState @default(PENDING)
   syncedAt     DateTime?
 
   @@index([barberId, localDate, status])
   @@index([userId, localDate])
+  @@index([serviceId])
 }
 
 model ServiceHistory {
@@ -226,7 +231,6 @@ model ServiceHistory {
   userId        String
   user          User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   sourceSaleId     String   @unique
-  confirmedByCajaAt DateTime?
   transactionNumber String?
   serviceName      String
   kind             String   @default("SERVICE")
@@ -242,103 +246,4 @@ model ServiceHistory {
   createdAt        DateTime @default(now())
 
   @@index([userId, performedAt])
-}
-
-model PointsSettings {
-  id               String   @id
-  pointsPerThousand Int      @default(1)
-  validityMonths   Int      @default(18)
-  updatedAt        DateTime @updatedAt
-}
-
-model PointsServiceRule {
-  id           String   @id @default(cuid())
-  slug         String   @unique
-  name         String
-  category     String
-  priceMinor   Int
-  points       Int
-  active       Boolean  @default(true)
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  campaigns    PointsCampaign[]
-  ledger       PointsLedger[]
-}
-
-model PointsReward {
-  id           String   @id @default(cuid())
-  name         String
-  description  String?
-  pointsCost   Int
-  active       Boolean  @default(true)
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  redemptions  PointsRedemption[]
-}
-
-model PointsBonus {
-  id           String   @id @default(cuid())
-  action       String
-  points       Int
-  active       Boolean  @default(true)
-  displayOrder Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-}
-
-model PointsCampaign {
-  id          String              @id @default(cuid())
-  name        String
-  description String?
-  extraPoints Int
-  branchId    String?
-  branch      Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  barberId    String?
-  barber      Barber?             @relation(fields: [barberId], references: [id], onDelete: SetNull)
-  serviceId   String?
-  serviceRule PointsServiceRule?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
-  weekday     Int?
-  startsAt    DateTime?
-  endsAt      DateTime?
-  active      Boolean             @default(true)
-  createdAt   DateTime            @default(now())
-  updatedAt   DateTime            @updatedAt
-
-  @@index([active, startsAt, endsAt])
-}
-
-model PointsLedger {
-  id                     String             @id @default(cuid())
-  userId                 String
-  user                   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  branchId               String?
-  branch                 Branch?            @relation(fields: [branchId], references: [id], onDelete: SetNull)
-  serviceRuleId          String?
-  serviceRule            PointsServiceRule? @relation(fields: [serviceRuleId], references: [id], onDelete: SetNull)
-  sourceServiceHistoryId String?            @unique
-  kind                   String
-  pointsDelta            Int
-  amountMinor            Int?
-  note                   String?
-  expiresAt              DateTime?
-  createdAt              DateTime           @default(now())
-
-  @@index([userId, createdAt])
-  @@index([userId, expiresAt])
-}
-
-model PointsRedemption {
-  id         String       @id @default(cuid())
-  userId     String
-  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  rewardId   String
-  reward     PointsReward @relation(fields: [rewardId], references: [id], onDelete: Restrict)
-  points     Int
-  status     String       @default("PENDING")
-  createdAt  DateTime     @default(now())
-  reversedAt DateTime?
-
-  @@index([userId, createdAt])
 }

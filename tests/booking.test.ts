@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { availableSlots, bookingDates, dateAtUtc, openingWindow } from "../src/lib/booking";
 
-test("Los Troncos respeta el cierre de cada día", () => {
-  assert.deepEqual(openingWindow("2026-11-23"), [600, 1140]); // lunes
-  assert.deepEqual(openingWindow("2026-11-24"), [600, 1200]); // martes
-  assert.deepEqual(openingWindow("2026-11-27"), [600, 1230]); // viernes
-  assert.equal(openingWindow("2026-11-29"), null); // domingo
+test("la agenda especial sólo abre el 24 y el 31 de 07:00 a 22:00", () => {
+  assert.deepEqual(bookingDates("2026-12-10"), ["2026-12-24", "2026-12-31"]);
+  assert.deepEqual(openingWindow("2026-12-24"), [420, 1320]);
+  assert.deepEqual(openingWindow("2026-12-31"), [420, 1320]);
+  assert.equal(openingWindow("2026-12-23"), null);
 });
 
 test("nunca ofrece el horario ocupado ni el de cierre", () => {
@@ -16,8 +16,8 @@ test("nunca ofrece el horario ocupado ni el de cierre", () => {
   assert.equal(slots.includes(1230), false);
 });
 
-test("acepta sólo fechas reales y limita el horizonte a 14 días", () => {
+test("acepta sólo fechas reales y oculta las fechas especiales pasadas", () => {
   assert.equal(dateAtUtc("2026-02-30"), null);
-  assert.equal(bookingDates("2026-11-25").length, 14);
-  assert.equal(bookingDates("2026-11-25").at(-1), "2026-12-08");
+  assert.deepEqual(bookingDates("2026-12-25"), ["2026-12-31"]);
+  assert.deepEqual(bookingDates("2027-01-01"), []);
 });

@@ -1,7 +1,8 @@
 export const slotMinutes = 30;
 export const zone = "America/Argentina/Buenos_Aires";
-// Temporary public switch. Keep the booking routes and data in place for reactivation.
-export const bookingEnabled = false;
+export const bookingEnabled = true;
+export const bookingHoldMinutes = 30;
+const specialBookingDates = ["2026-12-24", "2026-12-31"] as const;
 
 export function localToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
@@ -14,21 +15,17 @@ export function dateAtUtc(date: string) {
 }
 
 export function bookingDates(today = localToday()) {
-  const start = dateAtUtc(today);
-  if (!start) throw new Error("Fecha local inválida");
-  return Array.from({ length: 14 }, (_, index) => {
-    const date = new Date(start);
-    date.setUTCDate(date.getUTCDate() + index);
-    return date.toISOString().slice(0, 10);
-  });
+  if (!dateAtUtc(today)) throw new Error("Fecha local inválida");
+  return specialBookingDates.filter((date) => date >= today);
+}
+
+export function bookingExpiresAt(now = new Date()) {
+  return new Date(now.getTime() + bookingHoldMinutes * 60 * 1000);
 }
 
 export function openingWindow(date: string): [number, number] | null {
-  const parsed = dateAtUtc(date);
-  if (!parsed) return null;
-  const weekday = parsed.getUTCDay();
-  if (weekday === 0) return null;
-  return [600, weekday === 1 ? 1140 : weekday <= 4 ? 1200 : 1230];
+  if (!bookingDates().includes(date)) return null;
+  return [420, 1320];
 }
 
 export function formatMinutes(minutes: number) {
