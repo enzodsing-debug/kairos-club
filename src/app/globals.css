@@ -158,14 +158,16 @@ h3 { font-size: 1rem; font-weight: 700; }
 .date-chip.selected, .date-chip:hover { border-color: var(--accent); background: rgba(213,255,64,.12); text-decoration: none; }
 .booking-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .back-link { justify-self: start; }
-.membership { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 42%); gap: 1rem; align-items: stretch; padding: clamp(1.25rem, 4vw, 2.8rem); background: linear-gradient(135deg, #d5ff40, #8fae27); color: var(--ink); border-radius: 1.5rem; border: 1px solid #d5ff40; overflow-wrap: anywhere; }
+.membership { min-width: 0; min-height: 320px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(200px, .88fr); gap: 2rem; align-items: stretch; padding: clamp(1.35rem, 4vw, 2.8rem); background: linear-gradient(135deg, #d5ff40, #9fbe2c); color: var(--ink); border-radius: 1.5rem; border: 1px solid #d5ff40; overflow-wrap: anywhere; }
 .membership-copy { display: grid; align-content: start; gap: .8rem; min-width: 0; }
 .membership .eyebrow { color: var(--ink); }
-.membership h2 { font-size: clamp(2.5rem, 7vw, 4rem); }
-.membership-points { display: grid; align-content: center; justify-items: end; gap: .25rem; padding: 1rem 0 1rem 1rem; border-left: 1px solid rgba(0,0,0,.28); text-align: right; }
-.membership-points span, .membership-points small { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.membership-points strong { font: 700 clamp(3.5rem, 8vw, 6rem)/.85 var(--display); letter-spacing: -.04em; }
+.membership h2 { max-width: 8ch; font-size: clamp(3.6rem, 7vw, 5.8rem); line-height: .9; letter-spacing: -.06em; }
+.membership-points { display: grid; align-content: center; justify-items: start; gap: .25rem; padding: .5rem 0 .5rem 2rem; border-left: 1px solid rgba(0,0,0,.28); text-align: left; }
+.membership-points span, .membership-points small { font-size: .86rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.membership-points strong { font: 700 clamp(5rem, 10vw, 8rem)/.8 var(--display); letter-spacing: -.07em; }
 .membership-points small { opacity: .72; letter-spacing: .04em; text-transform: none; }
+.membership-action { display: inline-flex; align-items: center; justify-content: center; margin-top: .85rem; min-height: 42px; padding: .45rem 1.15rem; border: 2px solid currentColor; border-radius: 999px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.membership-action:hover { color: var(--ink); background: rgba(0,0,0,.08); text-decoration: none; }
 .field { display: grid; gap: .32rem; min-width: 0; }
 .field label, .check label { font-size: .91rem; }
 .field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .38rem; background: var(--bg); }
@@ -285,8 +287,8 @@ h3 { font-size: 1rem; font-weight: 700; }
   .landing { padding-top: 1rem; }
   .hero-actions > a { flex: 1 1 auto; }
   .grid-two, .grid-three, .home-actions { grid-template-columns: 1fr; gap: .65rem; }
-  .membership { grid-template-columns: 1fr; gap: 1.5rem; }
-  .membership-points { justify-items: start; padding: 1rem 0 0; border-top: 1px solid rgba(0,0,0,.28); border-left: 0; text-align: left; }
+  .membership { grid-template-columns: 1fr; gap: 1.5rem; min-height: 0; }
+  .membership-points { justify-items: start; padding: 1.25rem 0 0; border-top: 1px solid rgba(0,0,0,.28); border-left: 0; text-align: left; }
   .turnos-barbers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
   .turnos-branch-card > p:first-of-type { min-height: 3.1rem; }
   .turnos-branch-card .turnos-barbers { min-height: 7.5rem; }
