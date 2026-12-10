@@ -121,7 +121,7 @@ export function slotStarts(startMinutes: number, endMinutes: number, durationMin
   let reserved = 0;
   let protectedWalkIns = 0;
   while (cursor + durationMinutes <= endMinutes && (reserved < reservableSlots || protectedWalkIns < walkInSlots)) {
-    if (protectedWalkIns < walkInSlots && reserved < reservableSlots && walkInSlots > 0) {
+    if (protectedWalkIns < walkInSlots && reserved < reservableSlots && walkInSlots > 0 && protectedWalkIns <= reserved) {
       slots.push({ startMinutes: cursor, reservable: false });
       protectedWalkIns++;
     } else if (reserved < reservableSlots) {
