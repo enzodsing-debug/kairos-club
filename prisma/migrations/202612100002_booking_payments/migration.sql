@@ -1,3 +1,5 @@
+ALTER TYPE "BookingStatus" ADD VALUE IF NOT EXISTS 'HOLD';
+
 CREATE TABLE "BookingPayment" (
   "id" TEXT NOT NULL,
   "bookingId" TEXT NOT NULL,
