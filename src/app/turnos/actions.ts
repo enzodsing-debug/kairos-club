@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { availableSlots, bookingDates, bookingEnabled, bookingExpiresAt, dateAtUtc } from "@/lib/booking";
 import { requireCustomer } from "@/lib/session";
 import { syncBooking } from "@/lib/control-sync";
-import { webReservationPriceMinor } from "@/lib/service-catalog";
+import { effectiveServicePriceMinor, webReservationPriceMinor } from "@/lib/service-catalog";
 
 export async function reserve(form: FormData) {
   if (!bookingEnabled) redirect("/turnos?estado=proximamente");
@@ -58,7 +58,7 @@ export async function reserve(form: FormData) {
     select: { startMinutes: true }
   });
   if (!availableSlots(date, occupied.map((item) => item.startMinutes)).includes(minutes)) redirect(`${path}&error=ocupado`);
-  const totalMinor = webReservationPriceMinor(offering.priceMinor);
+  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor);\n  const totalMinor = webReservationPriceMinor(localPriceMinor);
   const depositMinor = totalMinor === null ? null : Math.ceil(totalMinor / 2);
   let bookingId = "";
   try {
