@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1",
-    "build": "prisma generate && if [ -n \"$DATABASE_URL\" ]; then prisma migrate deploy && npm run db:seed-los-troncos; fi && next build",
+    "build": "prisma generate && if [ -n \"$DATABASE_URL\" ]; then prisma migrate resolve --rolled-back 202612100001_booking_whatsapp >/dev/null 2>&1 || true; prisma migrate deploy && npm run db:seed-los-troncos; fi && next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
