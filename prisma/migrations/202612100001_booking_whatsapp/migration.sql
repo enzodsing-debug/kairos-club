@@ -1,16 +1,28 @@
-ALTER TYPE "BookingStatus" ADD VALUE 'PENDING_PAYMENT';
-ALTER TYPE "BookingStatus" ADD VALUE 'EXPIRED';
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '"BookingStatus"'::regtype AND enumlabel = 'PENDING_PAYMENT') THEN
+    ALTER TYPE "BookingStatus" ADD VALUE 'PENDING_PAYMENT';
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_enum WHERE enumtypid = '"BookingStatus"'::regtype AND enumlabel = 'EXPIRED') THEN
+    ALTER TYPE "BookingStatus" ADD VALUE 'EXPIRED';
+  END IF;
+END $$;
 
 ALTER TABLE "Booking"
-  ADD COLUMN "serviceId" TEXT,
-  ADD COLUMN "serviceName" TEXT,
-  ADD COLUMN "amountMinor" INTEGER,
-  ADD COLUMN "depositMinor" INTEGER,
-  ADD COLUMN "expiresAt" TIMESTAMP(3);
+  ADD COLUMN IF NOT EXISTS "serviceId" TEXT,
+  ADD COLUMN IF NOT EXISTS "serviceName" TEXT,
+  ADD COLUMN IF NOT EXISTS "amountMinor" INTEGER,
+  ADD COLUMN IF NOT EXISTS "depositMinor" INTEGER,
+  ADD COLUMN IF NOT EXISTS "expiresAt" TIMESTAMP(3);
 
-ALTER TABLE "Booking"
-  ADD CONSTRAINT "Booking_serviceId_fkey" FOREIGN KEY ("serviceId") REFERENCES "Service"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'Booking_serviceId_fkey') THEN
+    ALTER TABLE "Booking"
+      ADD CONSTRAINT "Booking_serviceId_fkey" FOREIGN KEY ("serviceId") REFERENCES "Service"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+  END IF;
+END $$;
 
-CREATE INDEX "Booking_serviceId_idx" ON "Booking"("serviceId");
-DROP INDEX "Booking_active_slot_key";
-CREATE UNIQUE INDEX "Booking_active_slot_key" ON "Booking"("barberId", "localDate", "startMinutes") WHERE "status" IN ('PENDING_PAYMENT', 'CONFIRMED');
+CREATE INDEX IF NOT EXISTS "Booking_serviceId_idx" ON "Booking"("serviceId");
+DROP INDEX IF EXISTS "Booking_active_slot_key";
+CREATE UNIQUE INDEX "Booking_active_slot_key" ON "Booking"("barberId", "localDate", "startMinutes") WHERE "status" = 'CONFIRMED';
