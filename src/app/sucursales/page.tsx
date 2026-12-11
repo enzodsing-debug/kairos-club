@@ -19,6 +19,6 @@ export default function Branches() {
           <h2>{location.name}</h2>
           <p>{location.address}</p>
         </div>
-      </article></ScrollReveal>)</div>
+      </article></ScrollReveal>)}</div>
   </section>;
 }
