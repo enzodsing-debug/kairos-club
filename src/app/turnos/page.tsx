@@ -25,6 +25,6 @@ export default async function Turnos() {
         </div>)}
       </div>}
       {bookingEnabled && bookingBranches.has(branch.slug) ? <Link className="button" href={branch.slug === "los-troncos" ? "/turnos/los-troncos" : `/turnos/los-troncos?branch=${branch.slug}`}>Elegir barbero</Link> : <p className="muted">Próximamente</p>}
-    </article></ScrollReveal>)</div>
+    </article></ScrollReveal>)}</div>
   </section>;
 }
