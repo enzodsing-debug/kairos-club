@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- External media is configured by administrators. */
 import { PageHeading } from "@/components/shell";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
 import { displayBarberName } from "@/lib/barbers";
 
