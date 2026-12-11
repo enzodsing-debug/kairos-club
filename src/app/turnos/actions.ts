@@ -13,22 +13,48 @@ export async function reserve(form: FormData) {
   if (!bookingEnabled) redirect("/turnos?estado=proximamente");
   const user = await requireCustomer();
   const branchSlug = String(form.get("branchSlug") ?? "los-troncos");
-  const barberId = String(form.get("barberId") ?? "");
+  const requestedBarberId = String(form.get("barberId") ?? "");
   const serviceId = String(form.get("serviceId") ?? "");
   const date = String(form.get("date") ?? "");
   const minutes = Number(form.get("minutes"));
-  const path = `/turnos/los-troncos/${encodeURIComponent(barberId)}?branch=${encodeURIComponent(branchSlug)}&fecha=${encodeURIComponent(date)}&servicio=${encodeURIComponent(serviceId)}`;
+  const path = `/turnos/los-troncos/${encodeURIComponent(requestedBarberId)}?branch=${encodeURIComponent(branchSlug)}&fecha=${encodeURIComponent(date)}&servicio=${encodeURIComponent(serviceId)}`;
   const parsed = dateAtUtc(date);
   if (!parsed || !bookingDates().includes(date) || !Number.isInteger(minutes)) redirect("/turnos?error=fecha");
-  const barber = await db.barber.findFirst({ where: { id: barberId, active: true, branch: { slug: branchSlug, active: true } } });
-  if (!barber) redirect("/turnos?error=barbero");
+
+  const branch = await db.branch.findFirst({ where: { slug: branchSlug, active: true }, select: { id: true } });
+  if (!branch) redirect("/turnos?error=sucursal");
+
+  let barber = requestedBarberId === "cualquiera"
+    ? null
+    : await db.barber.findFirst({ where: { id: requestedBarberId, active: true, branchId: branch.id } });
+
+  if (requestedBarberId === "cualquiera") {
+    const barbers = await db.barber.findMany({ where: { branchId: branch.id, active: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }] });
+    const occupied = await db.booking.findMany({
+      where: {
+        barberId: { in: barbers.map((item) => item.id) },
+        localDate: parsed,
+        OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } }]
+      },
+      select: { barberId: true, startMinutes: true }
+    });
+    const occupiedByBarber = new Map<string, number[]>();
+    for (const item of occupied) occupiedByBarber.set(item.barberId, [...(occupiedByBarber.get(item.barberId) ?? []), item.startMinutes]);
+    const candidates = barbers
+      .map((item) => ({ barber: item, occupied: occupiedByBarber.get(item.id) ?? [] }))
+      .filter((item) => availableSlots(date, item.occupied).includes(minutes))
+      .sort((left, right) => left.occupied.length - right.occupied.length || left.barber.displayOrder - right.barber.displayOrder || left.barber.name.localeCompare(right.barber.name, "es"));
+    barber = candidates[0]?.barber ?? null;
+  }
+
+  if (!barber) redirect(`${path}&error=ocupado`);
   const offering = await db.branchService.findUnique({
-    where: { serviceId_branchId: { serviceId, branchId: barber.branchId } },
+    where: { serviceId_branchId: { serviceId, branchId: branch.id } },
     include: { service: true }
   });
   if (!offering?.active || !offering.service.active || offering.priceMinor === null) redirect(`${path}&error=servicio`);
   const occupied = await db.booking.findMany({
-    where: { barberId, localDate: parsed, OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } }] },
+    where: { barberId: barber.id, localDate: parsed, OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } }] },
     select: { startMinutes: true }
   });
   if (!availableSlots(date, occupied.map((item) => item.startMinutes)).includes(minutes)) redirect(`${path}&error=ocupado`);
@@ -37,9 +63,9 @@ export async function reserve(form: FormData) {
   let bookingId = "";
   try {
     await db.$transaction(async (tx) => {
-      await tx.booking.updateMany({ where: { barberId, localDate: parsed, status: "PENDING_PAYMENT", expiresAt: { lte: new Date() } }, data: { status: "EXPIRED" } });
+      await tx.booking.updateMany({ where: { barberId: barber.id, localDate: parsed, status: "PENDING_PAYMENT", expiresAt: { lte: new Date() } }, data: { status: "EXPIRED" } });
       const booking = await tx.booking.create({ data: {
-        userId: user.id, branchId: barber.branchId, barberId, serviceId, serviceName: offering.service.name,
+        userId: user.id, branchId: branch.id, barberId: barber.id, serviceId, serviceName: offering.service.name,
         amountMinor: totalMinor, depositMinor, localDate: parsed, startMinutes: minutes,
         status: "PENDING_PAYMENT", expiresAt: bookingExpiresAt()
       } });
@@ -47,7 +73,6 @@ export async function reserve(form: FormData) {
       await tx.auditLog.create({ data: { actorId: user.id, action: "booking.requested_payment", subjectId: booking.id } });
     });
   } catch (error) {
-    // La restricción única parcial impide dos reservas simultáneas para el mismo barbero y horario.
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") redirect(`${path}&error=ocupado`);
     throw error;
   }
