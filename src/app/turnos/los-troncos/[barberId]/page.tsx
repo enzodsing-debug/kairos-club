@@ -75,11 +75,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     <PageHeading kicker={branch.name} title={`Turno con ${barber?.name ?? "cualquier barbero"}`}><p>Agenda especial: 24 y 31 de diciembre, de 07:00 a 10:00. Cada turno dura 30 minutos.</p></PageHeading>
     <Link className="back-link" href={`/turnos/los-troncos?branch=${branchSlug}`}>← Cambiar barbero</Link>
     <div className="stack panel">
-      <h2>Elegí el día</h2>
-      {dates.length > 0 ? <div className="date-grid">{dates.map((item) => <Link className={`date-chip ${item === date ? "selected" : ""}`} href={`/turnos/los-troncos/${barberId}?branch=${branchSlug}&fecha=${item}${selectedService ? `&servicio=${selectedService.serviceId}` : ""}`} key={item}>
-        {new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(dateAtUtc(item)!)}
-      </Link>)}</div> : <p>No hay fechas de reserva habilitadas en este momento.</p>}
-      {query.error && <p role="alert">{query.error === "servicio" ? "Elegí un servicio válido para reservar." : "Ese horario ya no está disponible. Elegí otro."}</p>}
+      <h2>Elegí el servicio</h2>
       {!services.length ? <p>No hay servicios habilitados para reservar en esta sucursal.</p> : <form action={reserve} className="stack">
         <input type="hidden" name="branchSlug" value={branchSlug} /><input type="hidden" name="barberId" value={barberId} /><input type="hidden" name="date" value={date} />
         <section className="booking-service-groups" aria-label="Servicios disponibles">
@@ -101,6 +97,11 @@ export default async function Calendar({ params, searchParams }: { params: Promi
           </div>)}
         </section>
         <p className="muted">La seña es del 50% del precio web. El saldo se abona en el local.</p>
+        <h2>Elegí el día</h2>
+        {dates.length > 0 ? <div className="date-grid">{dates.map((item) => <Link className={`date-chip ${item === date ? "selected" : ""}`} href={`/turnos/los-troncos/${barberId}?branch=${branchSlug}&fecha=${item}${selectedService ? `&servicio=${selectedService.serviceId}` : ""}`} key={item}>
+          {new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(dateAtUtc(item)!)}
+        </Link>)}</div> : <p>No hay fechas de reserva habilitadas en este momento.</p>}
+        {query.error && <p role="alert">{query.error === "servicio" ? "Elegí un servicio válido para reservar." : "Ese horario ya no está disponible. Elegí otro."}</p>}
         <h2>Horarios disponibles</h2>
         {!date ? <p>No hay fechas de reserva habilitadas en este momento.</p> : !openingWindow(date) ? <p>La agenda no está habilitada para este día.</p> : slots.length === 0 ? <p>No quedan horarios disponibles este día.</p> : <div className="slot-grid">{slots.map((minutes) => <button className="button outline" name="minutes" value={minutes} type="submit" key={minutes}>{formatMinutes(minutes)}</button>)}</div>}
         <p className="muted">Al elegir un horario se genera una solicitud y se abre WhatsApp con el mensaje listo para enviar a la barbería.</p>
