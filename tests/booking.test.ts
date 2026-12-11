@@ -10,7 +10,7 @@ test("la agenda especial sólo abre el 24 y el 31 de 07:00 a 22:00", () => {
 });
 
 test("nunca ofrece el horario ocupado ni el de cierre", () => {
-  const slots = availableSlots("2026-11-27", [600], new Date("2026-11-25T12:00:00Z"));
+  const slots = availableSlots("2026-12-24", [600], new Date("2026-12-20T12:00:00Z"));
   assert.equal(slots.includes(600), false);
   assert.equal(slots.includes(1200), true);
   assert.equal(slots.includes(1230), false);
