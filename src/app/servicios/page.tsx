@@ -28,7 +28,7 @@ export default async function Services() {
               </>;
             })()}
           </div><ArrowUpRight size={17} className="card-arrow" aria-hidden />
-        </Link>)}
-      </div></section>)}
+        </Link></ScrollReveal>)}
+      </div></section></ScrollReveal>)}
   </section>;
 }
