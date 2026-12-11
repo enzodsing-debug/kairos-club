@@ -1,5 +1,6 @@
 import { PageHeading } from "@/components/shell";
 import { LiveRanking } from "@/components/live-ranking";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
 import { isExcludedTestLine, wasVerifiedInCaja } from "@/lib/verified-caja-history";
 import { findPointRuleForService, getPointsConfiguration, isCajaSourceSaleId } from "@/lib/points";
