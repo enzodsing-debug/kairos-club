@@ -17,7 +17,7 @@ export type ServiceDefinition = {
 
 export const serviceDefinitions: ServiceDefinition[] = [
   { slug: "barba", name: "Barba", categorySlug: "barba", categoryName: "Barba", displayOrder: 0, priceMinor: 1_200_000 },
-  { slug: "corte", name: "Corte", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 0, priceMinor: 1_700_000 },
+  { slug: "corte", name: "Corte", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 0, priceMinor: 2_000_000 },
   { slug: "corte-jubilado", name: "Corte Jubilado", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 1, priceMinor: 1_000_000 },
   { slug: "global-comun-sin-corte", name: "Global Común (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 0, priceMinor: 7_000_000 },
   { slug: "global-premium-sin-corte", name: "Global Premium (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 1, priceMinor: 9_000_000 },
@@ -38,6 +38,13 @@ export function formatArsMinor(amountMinor: number) {
 
 export function webReservationPriceMinor(priceMinor: number | null) {
   return priceMinor === null ? null : priceMinor + WEB_RESERVATION_FEE_MINOR;
+}
+
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number): number;
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null): number | null;
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null) {
+  if (priceMinor === null) return null;
+  return serviceName.trim().toLowerCase() === "corte" ? 2_000_000 : priceMinor;
 }
 
 const categoryDefinitions = [
