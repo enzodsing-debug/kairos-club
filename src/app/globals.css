@@ -175,6 +175,20 @@ h3 { font-size: 1rem; font-weight: 700; }
 .date-chip.selected, .date-chip:hover { border-color: var(--accent); background: rgba(213,255,64,.12); text-decoration: none; }
 .booking-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .back-link { justify-self: start; }
+.any-barber-choice { align-content: start; }
+.any-barber-mark { min-height: 12rem; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 1rem; background: radial-gradient(circle at 50% 40%, rgba(213,255,64,.16), transparent 62%); }
+.any-barber-mark svg { color: var(--accent); }
+.any-barber-choice p { color: var(--muted); }
+.booking-service-groups { display: grid; gap: 1.2rem; }
+.booking-service-group { display: grid; gap: .65rem; }
+.booking-services { gap: .75rem; }
+.booking-service-option { position: relative; display: grid; gap: .7rem; align-content: start; min-height: 100%; cursor: pointer; transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease; }
+.booking-service-option:hover { border-color: var(--accent); transform: translateY(-2px); }
+.booking-service-option:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.booking-service-option:has(input:checked) { border-color: var(--accent); background: linear-gradient(145deg, rgba(213,255,64,.16), var(--panel)); box-shadow: 0 0 0 1px rgba(213,255,64,.25); }
+.booking-service-option input { position: absolute; opacity: 0; pointer-events: none; }
+.booking-service-option > span { display: grid; gap: .5rem; }
+.booking-service-option strong { font-size: 1.05rem; }
 .membership { min-width: 0; min-height: 320px; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(200px, .88fr); gap: 2rem; align-items: stretch; padding: clamp(1.35rem, 4vw, 2.8rem); background: linear-gradient(135deg, #d5ff40, #9fbe2c); color: var(--ink); border-radius: 1.5rem; border: 1px solid #d5ff40; overflow-wrap: anywhere; }
 .membership-copy { display: grid; align-content: start; gap: .8rem; min-width: 0; }
 .membership .eyebrow { color: var(--ink); }
@@ -315,6 +329,8 @@ h3 { font-size: 1rem; font-weight: 700; }
   .turnos-barbers { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; }
   .turnos-branch-card > p:first-of-type { min-height: 3.1rem; }
   .turnos-branch-card .turnos-barbers { min-height: 7.5rem; }
+  .booking-services { grid-template-columns: 1fr; }
+  .any-barber-mark { min-height: 9rem; }
   .draw-banner { grid-template-columns: 1fr; gap: .95rem; padding: 1rem; }
   .draw-banner-copy h2 { max-width: 33ch; }
   .draw-banner-prizes { min-height: 100px; }
