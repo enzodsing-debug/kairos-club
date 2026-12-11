@@ -13,7 +13,8 @@ test("nunca ofrece el horario ocupado ni el de cierre", () => {
   const slots = availableSlots("2026-12-24", [600], new Date("2026-12-20T12:00:00Z"));
   assert.equal(slots.includes(600), false);
   assert.equal(slots.includes(1200), true);
-  assert.equal(slots.includes(1230), false);
+  assert.equal(slots.includes(1290), true);
+  assert.equal(slots.includes(1320), false);
 });
 
 test("acepta sólo fechas reales y oculta las fechas especiales pasadas", () => {
