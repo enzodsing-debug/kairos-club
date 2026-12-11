@@ -37,6 +37,6 @@ export default async function Barbers() {
           </div>}
         </article></ScrollReveal>;
       })}</div>
-    </section>)}
+    </section></ScrollReveal>)}
   </section>;
 }
