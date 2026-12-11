@@ -13,7 +13,7 @@ export async function currentUser() {
   const session = await db.session.findUnique({
     where: { tokenHash: digest(token) },
     select: { expiresAt: true, user: { select: {
-      id: true, email: true, active: true, role: true, emailVerifiedAt: true, demo: true, memberSyncState: true,
+      id: true, createdAt: true, email: true, active: true, role: true, emailVerifiedAt: true, demo: true, memberSyncState: true,
       profile: { include: { preferredBranch: true, favoriteBarber: true } }
     } } }
   });
