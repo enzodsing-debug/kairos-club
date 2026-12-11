@@ -73,9 +73,9 @@ export default async function Ranking() {
   ].sort((left, right) => right.priceMinor - left.priceMinor || left.name.localeCompare(right.name, "es"));
 
   return <section className="container page">
-    <PageHeading kicker="Kairos Club" title="Ranking en vivo"><p>El ranking se ordena por puntos acumulados. Se contabilizan servicios y productos de barbería confirmados en Kairos Caja. Las cantidades de una misma venta suman para quien la pagó. Los consumos ajenos a la barbería quedan fuera.</p></PageHeading>
-    <LiveRanking />
-    {ranking.length === 0 ? <p className="panel">Todavía no hay ventas de servicios o productos de barbería sincronizadas.</p> : <div className="panel ranking-panel">
+    <ScrollReveal glitch><PageHeading kicker="Kairos Club" title="Ranking en vivo"><p>El ranking se ordena por puntos acumulados. Se contabilizan servicios y productos de barbería confirmados en Kairos Caja. Las cantidades de una misma venta suman para quien la pagó. Los consumos ajenos a la barbería quedan fuera.</p></PageHeading></ScrollReveal>
+    <ScrollReveal delay={140}><LiveRanking /></ScrollReveal>
+    {ranking.length === 0 ? <ScrollReveal delay={260}><p className="panel">Todavía no hay ventas de servicios o productos de barbería sincronizadas.</p></ScrollReveal> : <ScrollReveal className="scroll-reveal-shell" delay={260}><div className="panel ranking-panel">
       <div className="ranking-table-wrap">
         <table className="ranking-table">
       <caption>Ranking de puntos acumulados por servicio y producto</caption>
