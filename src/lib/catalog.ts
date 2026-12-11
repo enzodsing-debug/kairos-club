@@ -13,12 +13,21 @@ export function publicCatalog() {
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     include: { services: { where: { active: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
       include: { branches: { where: { active: true, branch: { active: true } }, select: { branchId: true, priceMinor: true } } } } }
-  }).then((categories) => categories.length ? categories.map((category) => ({\n    ...category,\n    services: category.services.map((service) => ({\n      ...service,\n      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))\n    }))\n  })) : defaultCatalog());
+  }).then((categories) => categories.length ? categories.map((category) => ({
+    ...category,
+    services: category.services.map((service) => ({
+      ...service,
+      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))
+    }))
+  })) : defaultCatalog());
 }
 export function publicService(slug: string) {
   return db.service.findUnique({
     where: { slug, active: true },
     include: { category: true, branches: { where: { active: true, branch: { active: true } },
       include: { branch: true }, orderBy: { branch: { displayOrder: "asc" } } } }
-  }).then((service) => service ? {\n    ...service,\n    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))\n  } : defaultService(slug));
+  }).then((service) => service ? {
+    ...service,
+    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))
+  } : defaultService(slug));
 }
