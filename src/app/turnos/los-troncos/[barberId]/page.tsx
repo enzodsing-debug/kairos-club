@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { availableSlots, bookingDates, bookingEnabled, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
-import { formatArsMinor, webReservationPriceMinor } from "@/lib/service-catalog";
+import { effectiveServicePriceMinor, formatArsMinor, webReservationPriceMinor } from "@/lib/service-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
   const barber = anyBarber ? null : branch.barbers.find((item) => item.id === barberId);
   if (!anyBarber && !barber) notFound();
 
-  const [services, points] = await Promise.all([
+  const [serviceRows, points] = await Promise.all([
     db.branchService.findMany({
       where: { branchId: branch.id, active: true, priceMinor: { not: null }, service: { active: true } },
       include: { service: { include: { category: true } } },
@@ -39,6 +39,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     }),
     getPointsConfiguration()
   ]) as [BookingService[], Awaited<ReturnType<typeof getPointsConfiguration>>];
+  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor) }));
 
   const dates = bookingDates();
   const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0] ?? "";
