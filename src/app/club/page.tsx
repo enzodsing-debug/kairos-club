@@ -26,7 +26,7 @@ export default async function Club() {
   return <section className="container page">
     <PageHeading kicker="Mi club" title={`Hola, ${profile.firstName}.`}><p>{demo ? "Cuenta de demostración" : "Bienvenido a tu espacio en Kairos Club."}</p></PageHeading>
     {!demo && <DrawBanner synced={memberSyncState === "SYNCED"} />}
-    <div className="grid-two">
+    <div className="grid-two club-dashboard">
       <article className="membership">
         <div className="membership-copy">
           <p className="eyebrow">Tu Kairos Club</p>
