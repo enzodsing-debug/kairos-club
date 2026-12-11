@@ -65,9 +65,9 @@ async function main() {
   }
   const branchIds = [branch.id, pachecoBranches.get("pacheco-1")!, pachecoBranches.get("pacheco-2")!];
   const categories = new Map<string, string>();
-  for (const [displayOrder, item] of [...new Map(serviceDefinitions.map((service) => [service.categorySlug, service.categoryName])).entries()]) {
-    const category = await db.category.upsert({ where: { slug: item[0] }, create: { slug: item[0], name: item[1], displayOrder }, update: { name: item[1], displayOrder } });
-    categories.set(item[0], category.id);
+  for (const [[slug, name], displayOrder] of [...new Map(serviceDefinitions.map((service) => [service.categorySlug, service.categoryName] as const)).entries()].map((entry, index) => [entry, index] as const)) {
+    const category = await db.category.upsert({ where: { slug }, create: { slug, name, displayOrder }, update: { name, displayOrder } });
+    categories.set(slug, category.id);
   }
   for (const definition of serviceDefinitions) {
     const service = await db.service.upsert({
