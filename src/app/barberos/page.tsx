@@ -23,11 +23,11 @@ export default async function Barbers() {
       <p>Conocé al equipo y elegí a tu profesional favorito desde tu perfil.</p>
     </PageHeading>
     {barbers.length === 0 && <p className="panel">Los perfiles de los barberos estarán disponibles próximamente.</p>}
-    {branchGroups.map((group) => <section className="catalog-group" key={group.id}>
+    {branchGroups.map((group, groupIndex) => <ScrollReveal className="scroll-reveal-shell" delay={groupIndex * 120} glitch={groupIndex === 0} key={group.id}><section className="catalog-group">
       <h2>{group.name}</h2>
-      <div className="grid-three">{group.barbers.map((barber) => {
+      <div className="grid-three">{group.barbers.map((barber, barberIndex) => {
         const name = displayBarberName(barber);
-        return <article className="panel stack" key={barber.id}>
+        return <ScrollReveal className="scroll-reveal-shell" delay={barberIndex * 110} glitch={barberIndex === 0} key={barber.id}><article className="panel stack">
           {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Retrato de ${name}`} loading="lazy" referrerPolicy="no-referrer" />}
           <h3>{name}</h3>
           {barber.bio && <p>{barber.bio}</p>}
@@ -35,7 +35,7 @@ export default async function Barbers() {
           {barber.portfolioUrls.length > 0 && <div className="barber-portfolio" aria-label={`Trabajos de ${name}`}>
             {barber.portfolioUrls.map((url, index) => <img key={url} src={url} alt={`Trabajo ${index + 1} de ${name}`} loading="lazy" referrerPolicy="no-referrer" />)}
           </div>}
-        </article>;
+        </article></ScrollReveal>;
       })}</div>
     </section>)}
   </section>;
