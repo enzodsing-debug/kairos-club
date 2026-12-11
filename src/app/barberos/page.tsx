@@ -19,9 +19,9 @@ export default async function Barbers() {
     return groups;
   }, []).sort((a, b) => a.displayOrder - b.displayOrder);
   return <section className="container page">
-    <PageHeading kicker="Kairos Barbería" title="Nuestros barberos">
+    <ScrollReveal glitch><PageHeading kicker="Kairos Barbería" title="Nuestros barberos">
       <p>Conocé al equipo y elegí a tu profesional favorito desde tu perfil.</p>
-    </PageHeading>
+    </PageHeading></ScrollReveal>
     {barbers.length === 0 && <p className="panel">Los perfiles de los barberos estarán disponibles próximamente.</p>}
     {branchGroups.map((group, groupIndex) => <ScrollReveal className="scroll-reveal-shell" delay={groupIndex * 120} glitch={groupIndex === 0} key={group.id}><section className="catalog-group">
       <h2>{group.name}</h2>
