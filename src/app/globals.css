@@ -13,7 +13,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { min-height: 100%; }
+html { min-height: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: radial-gradient(circle at 50% -10%, #1f291a 0, var(--bg) 34rem); color: var(--paper); font: 1rem/1.55 var(--body); }
 main { min-height: calc(100svh - 165px); }
 a { color: var(--accent); text-underline-offset: .25em; }
@@ -78,6 +78,12 @@ h3 { font-size: 1rem; font-weight: 700; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
 .home-actions { margin-top: 1rem; }
 .reveal { opacity: 0; animation: reveal-up 760ms cubic-bezier(.22, .75, .25, 1) both; animation-delay: var(--reveal-delay, 0ms); }
+.scroll-reveal { min-width: 0; }
+.scroll-reveal--pending { opacity: 0; transform: translateY(22px) scale(.99); filter: blur(3px); will-change: opacity, transform, filter; }
+.scroll-reveal--visible { animation: scroll-reveal-up 620ms cubic-bezier(.22, .75, .25, 1) both; animation-delay: var(--reveal-delay, 0ms); }
+.scroll-reveal--glitch.scroll-reveal--visible { animation-name: scroll-reveal-glitch; }
+.scroll-reveal-shell { min-width: 0; height: 100%; }
+.scroll-reveal-shell > .panel, .scroll-reveal-shell > .action-card { height: 100%; }
 .reveal-hero { --reveal-delay: 80ms; }
 .reveal-copy { --reveal-delay: 180ms; }
 .reveal-prizes { --reveal-delay: 300ms; }
@@ -130,7 +136,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .catalog-group > h2 { color: var(--accent); }
 .catalog-photo { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .5rem; }
 .branches-grid { gap: 1.25rem; }
-.branch-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; opacity: 0; animation: branch-appear 620ms ease-out both; }
+.branch-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .branch-image-wrap { overflow: hidden; aspect-ratio: 4 / 5; background: #1a1c1a; }
 .branch-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; filter: saturate(.95) contrast(1.03); }
 .branch-card-content { padding: 1.4rem; display: grid; align-content: start; gap: .7rem; }
@@ -138,9 +144,16 @@ h3 { font-size: 1rem; font-weight: 700; }
 .branch-card-content > p { margin: 0; }
 .branch-card-content > a { color: var(--accent); width: fit-content; }
 @keyframes branch-appear { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scroll-reveal-up { from { opacity: 0; transform: translateY(22px) scale(.99); filter: blur(3px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+@keyframes scroll-reveal-glitch {
+  0% { opacity: 0; transform: translateY(22px) scale(.99); filter: blur(3px); text-shadow: none; }
+  52% { opacity: 1; transform: translateY(-1px) skewX(-.35deg); filter: blur(0); text-shadow: -1px 0 rgba(213,255,64,.38), 1px 0 rgba(90,220,255,.2); }
+  68% { transform: translateY(0) skewX(.2deg); text-shadow: 1px 0 rgba(213,255,64,.28), -1px 0 rgba(90,220,255,.16); }
+  100% { opacity: 1; transform: translateY(0) skewX(0); filter: blur(0); text-shadow: none; }
+}
 @keyframes reveal-up { from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(4px); } to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
 @keyframes prize-image-reveal { from { opacity: 0; transform: scale(1.035); filter: brightness(.78) blur(3px); } to { opacity: 1; transform: scale(1); filter: brightness(1) blur(0); } }
-@media (prefers-reduced-motion: reduce) { .branch-card, .reveal, .prize-image-reveal { opacity: 1; animation: none; filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .branch-card, .reveal, .prize-image-reveal, .scroll-reveal--pending, .scroll-reveal--visible { opacity: 1; animation: none; filter: none; transform: none; } }
 .barber-portfolio { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .barber-portfolio img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
 .preserve-lines { white-space: pre-line; }
