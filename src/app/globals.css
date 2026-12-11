@@ -168,6 +168,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .membership-points small { opacity: .72; letter-spacing: .04em; text-transform: none; }
 .membership-action { display: inline-flex; align-items: center; justify-content: center; margin-top: .85rem; min-height: 42px; padding: .45rem 1.15rem; border: 2px solid currentColor; border-radius: 999px; color: var(--ink); font-weight: 700; text-decoration: none; }
 .membership-action:hover { color: var(--ink); background: rgba(0,0,0,.08); text-decoration: none; }
+.membership-number { margin-top: auto; font-size: 1.05rem; font-weight: 700; }
 .field { display: grid; gap: .32rem; min-width: 0; }
 .field label, .check label { font-size: .91rem; }
 .field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: .38rem; background: var(--bg); }
