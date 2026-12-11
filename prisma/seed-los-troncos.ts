@@ -1,4 +1,5 @@
 import { db } from "../src/lib/db";
+import { serviceDefinitions } from "../src/lib/service-catalog";
 
 // Datos confirmados por Kairos Caja y por el material entregado por el dueño.
 const barbers = [
@@ -61,6 +62,26 @@ async function main() {
     await db.barber.upsert({ where: { slug: `pacheco-2-${slug}` },
       create: { slug: `pacheco-2-${slug}`, controlId, name, photoUrl, branchId: pachecoBranches.get("pacheco-2")!, active: true, displayOrder },
       update: { controlId, name, photoUrl, branchId: pachecoBranches.get("pacheco-2")!, active: true, displayOrder } });
+  }
+  const branchIds = [branch.id, pachecoBranches.get("pacheco-1")!, pachecoBranches.get("pacheco-2")!];
+  const categories = new Map<string, string>();
+  for (const [displayOrder, item] of [...new Map(serviceDefinitions.map((service) => [service.categorySlug, service.categoryName])).entries()]) {
+    const category = await db.category.upsert({ where: { slug: item[0] }, create: { slug: item[0], name: item[1], displayOrder }, update: { name: item[1], displayOrder } });
+    categories.set(item[0], category.id);
+  }
+  for (const definition of serviceDefinitions) {
+    const service = await db.service.upsert({
+      where: { slug: definition.slug },
+      create: { slug: definition.slug, name: definition.name, categoryId: categories.get(definition.categorySlug)!, active: true, bookingAvailable: true, displayOrder: definition.displayOrder },
+      update: { name: definition.name, categoryId: categories.get(definition.categorySlug)!, active: true, bookingAvailable: true, displayOrder: definition.displayOrder }
+    });
+    for (const branchId of branchIds) {
+      await db.branchService.upsert({
+        where: { serviceId_branchId: { serviceId: service.id, branchId } },
+        create: { serviceId: service.id, branchId, active: true, priceMinor: definition.priceMinor, durationMinutes: 30, bookingEnabled: true },
+        update: { active: true, priceMinor: definition.priceMinor, durationMinutes: 30, bookingEnabled: true }
+      });
+    }
   }
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(() => db.$disconnect());
