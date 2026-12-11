@@ -16,22 +16,32 @@ export function ScrollReveal({ children, className = "", delay = 0, glitch = fal
     const node = nodeRef.current;
     if (!node) return;
 
+    let observer: IntersectionObserver | undefined;
+    const reveal = () => {
+      node.classList.remove("scroll-reveal--pending");
+      node.classList.add("scroll-reveal--visible");
+      observer?.disconnect();
+    };
+
     node.classList.add("scroll-reveal--pending");
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-      node.classList.add("scroll-reveal--visible");
+      reveal();
       return;
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
+    const fallback = window.setTimeout(reveal, 1400);
+    observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      node.classList.add("scroll-reveal--visible");
-      observer.unobserve(node);
-      observer.disconnect();
+      window.clearTimeout(fallback);
+      reveal();
     }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
 
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      window.clearTimeout(fallback);
+      observer?.disconnect();
+    };
   }, []);
 
   return <div
