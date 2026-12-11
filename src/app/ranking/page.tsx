@@ -83,6 +83,6 @@ export default async function Ranking() {
       <tbody>{ranking.map((row, index) => <tr key={row.userId}><th scope="row">{index + 1}</th><td>{row.name}</td><td><strong>{row.totalPoints}</strong></td><td>{row.totalServices}</td>{serviceColumns.map((service) => <td key={service.slug}>{row.services.get(service.slug) ?? 0}</td>)}</tr>)}</tbody>
         </table>
       </div>
-    </div>}
+    </div></ScrollReveal>}
   </section>;
 }
