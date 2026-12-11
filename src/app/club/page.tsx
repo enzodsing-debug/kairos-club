@@ -14,19 +14,31 @@ import { ServiceHistory } from "@/components/service-history";
 export const dynamic = "force-dynamic";
 
 export default async function Club() {
-  const { id, profile, email, emailVerifiedAt, demo, memberSyncState } = await requireCustomer();
-  const bookings = await db.booking.findMany({ where: { userId: id }, include: { branch: true, barber: true }, orderBy: [{ localDate: "desc" }, { startMinutes: "desc" }], take: 20 });
-  const serviceHistory = await db.serviceHistory.findMany({ where: { userId: id }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] });
-  const branch = profile.preferredBranch?.active ? profile.preferredBranch.name : null;
-  const favorite = profile.favoriteBarber?.active ? profile.favoriteBarber.name : null;
+  const { id, createdAt, profile, email, emailVerifiedAt, demo, memberSyncState } = await requireCustomer();
+  const [bookings, serviceHistory, pointsSummary, memberPosition] = await Promise.all([
+    db.booking.findMany({ where: { userId: id }, include: { branch: true, barber: true }, orderBy: [{ localDate: "desc" }, { startMinutes: "desc" }], take: 20 }),
+    db.serviceHistory.findMany({ where: { userId: id }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] }),
+    db.pointsLedger.aggregate({ where: { userId: id }, _sum: { pointsDelta: true } }),
+    db.user.count({ where: { role: "CUSTOMER", createdAt: { lte: createdAt } } })
+  ]);
+  const points = Math.max(0, pointsSummary._sum.pointsDelta ?? 0);
+  const memberNumber = String(memberPosition).padStart(5, "0");
   return <section className="container page">
     <PageHeading kicker="Mi club" title={`Hola, ${profile.firstName}.`}><p>{demo ? "Cuenta de demostración" : "Bienvenido a tu espacio en Kairos Club."}</p></PageHeading>
     {!demo && <DrawBanner synced={memberSyncState === "SYNCED"} />}
     <div className="grid-two">
-      <article className="membership stack"><p className="eyebrow">Membresía Kairos Club</p><h2>{profile.firstName} {profile.lastName}</h2>
-        <p>{branch ?? "Sin sucursal preferida"}</p>
-        {favorite && <p>Barbero favorito: {favorite}</p>}
-        <span className="membership-id">ID {id}</span>
+      <article className="membership">
+        <div className="membership-copy">
+          <p className="eyebrow">Tu Kairos Club</p>
+          <h2><span>{profile.firstName}</span><span>{profile.lastName}</span></h2>
+          <p className="membership-number">Socio N° {memberNumber}</p>
+        </div>
+        <div className="membership-points">
+          <span>Tus puntos</span>
+          <strong>{points.toLocaleString("es-AR")}</strong>
+          <small>puntos disponibles</small>
+          <Link className="membership-action" href="#historial-servicios">Mis servicios</Link>
+        </div>
       </article>
       <div className="stack">
         <Link className="action-card" href="/turnos"><CalendarDays className="accent" aria-hidden /><h2>Reservar turno</h2><ArrowUpRight className="card-arrow" aria-hidden /></Link>
