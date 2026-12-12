@@ -105,6 +105,7 @@ export async function cancelBooking(form: FormData) {
     return changed.count > 0;
   });
   if (cancelled && booking.status === "CONFIRMED") {
+    await db.pointsLedger.deleteMany({ where: { id: `booking-bonus-${id}` } });
     await db.booking.update({ where: { id }, data: { syncState: "PENDING", syncedAt: null } });
     await syncBooking(id);
   }
