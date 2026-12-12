@@ -98,6 +98,34 @@ export async function syncBooking(id: string): Promise<boolean> {
   } catch { return false; }
 }
 
+export async function syncBookingRequest(id: string): Promise<boolean> {
+  const url = process.env.KAIROS_CONTROL_BOOKINGS_URL;
+  const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
+  if (!url || !secret || secret.length < 32) return false;
+  const target = new URL(url);
+  if (target.protocol !== "https:" || target.pathname !== "/api/club-bookings") return false;
+  const booking = await db.booking.findUnique({ where: { id }, include: { user: { include: { profile: true } }, branch: true, barber: true } });
+  if (!booking || booking.status !== "PENDING_PAYMENT" || !booking.branch.controlId || !booking.barber.controlId) return false;
+  const sentLog = await db.auditLog.findFirst({ where: { subjectId: id, action: "booking.whatsapp_sent" }, orderBy: { createdAt: "desc" } });
+  if (!sentLog) return false;
+  try {
+    const response = await fetch(target, {
+      method: "POST", cache: "no-store", signal: AbortSignal.timeout(8000),
+      headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        id: booking.id, branchId: booking.branch.controlId, barberId: booking.barber.controlId,
+        customerName: `${booking.user.profile?.firstName ?? ""} ${booking.user.profile?.lastName ?? ""}`.trim(),
+        customerEmail: booking.user.email, customerPhone: booking.user.profile?.phone ?? "",
+        localDate: booking.localDate.toISOString().slice(0, 10), startMinutes: booking.startMinutes,
+        status: "PENDING_PAYMENT", serviceName: booking.serviceName ?? "",
+        amountMinor: booking.amountMinor, depositMinor: booking.depositMinor,
+        requestSentAt: sentLog.createdAt.toISOString(), createdAt: booking.createdAt.toISOString()
+      })
+    });
+    return response.ok;
+  } catch { return false; }
+}
+
 export async function syncMember(id: string): Promise<boolean> {
   const bookingsUrl = process.env.KAIROS_CONTROL_BOOKINGS_URL;
   const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
