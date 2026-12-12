@@ -1,4 +1,4 @@
-export const WEB_RESERVATION_FEE_MINOR = 500_000;
+export const WEB_RESERVATION_FEE_MINOR = 0;
 
 export const catalogBranches = [
   { id: "default-los-troncos", slug: "los-troncos", name: "Kairos Los Troncos" },
@@ -16,20 +16,20 @@ export type ServiceDefinition = {
 };
 
 export const serviceDefinitions: ServiceDefinition[] = [
-  { slug: "barba", name: "Barba", categorySlug: "barba", categoryName: "Barba", displayOrder: 0, priceMinor: 1_200_000 },
-  { slug: "corte", name: "Corte", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 0, priceMinor: 2_000_000 },
-  { slug: "corte-jubilado", name: "Corte Jubilado", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 1, priceMinor: 1_000_000 },
-  { slug: "global-comun-sin-corte", name: "Global Común (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 0, priceMinor: 7_000_000 },
-  { slug: "global-premium-sin-corte", name: "Global Premium (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 1, priceMinor: 9_000_000 },
-  { slug: "mechas-comun-sin-corte", name: "Mechas Común (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 2, priceMinor: 6_000_000 },
-  { slug: "mechas-premium-sin-corte", name: "Mechas Premium (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 3, priceMinor: 7_500_000 },
-  { slug: "alisado-corte", name: "Alisado + Corte", categorySlug: "combos", categoryName: "Combos", displayOrder: 0, priceMinor: 4_000_000 },
-  { slug: "corte-color", name: "Corte + Color (tintura)", categorySlug: "combos", categoryName: "Combos", displayOrder: 1, priceMinor: 3_000_000 },
-  { slug: "corte-barba", name: "Corte + Barba", categorySlug: "combos", categoryName: "Combos", displayOrder: 2, priceMinor: 2_000_000 },
-  { slug: "global-corte-comun", name: "Global + Corte (Común)", categorySlug: "combos", categoryName: "Combos", displayOrder: 3, priceMinor: 7_000_000 },
-  { slug: "global-corte-premium", name: "Global + Corte (Premium)", categorySlug: "combos", categoryName: "Combos", displayOrder: 4, priceMinor: 9_000_000 },
-  { slug: "mechas-corte-comun", name: "Mechas + Corte (Común)", categorySlug: "combos", categoryName: "Combos", displayOrder: 5, priceMinor: 6_000_000 },
-  { slug: "mechas-corte-premium", name: "Mechas + Corte (Premium)", categorySlug: "combos", categoryName: "Combos", displayOrder: 6, priceMinor: 7_500_000 }
+  { slug: "barba", name: "Barba", categorySlug: "barba", categoryName: "Barba", displayOrder: 0, priceMinor: 1700000 },
+  { slug: "corte", name: "Corte", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 0, priceMinor: 2500000 },
+  { slug: "corte-jubilado", name: "Corte Jubilado", categorySlug: "cabello", categoryName: "Cabello", displayOrder: 1, priceMinor: 1500000 },
+  { slug: "global-comun-sin-corte", name: "Global Común (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 0, priceMinor: 7000000 },
+  { slug: "global-premium-sin-corte", name: "Global Premium (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 1, priceMinor: 9000000 },
+  { slug: "mechas-comun-sin-corte", name: "Mechas Común (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 2, priceMinor: 6000000 },
+  { slug: "mechas-premium-sin-corte", name: "Mechas Premium (SIN CORTE)", categorySlug: "colores", categoryName: "Colores", displayOrder: 3, priceMinor: 7500000 },
+  { slug: "alisado-corte", name: "Alisado + Corte", categorySlug: "combos", categoryName: "Combos", displayOrder: 0, priceMinor: 4000000 },
+  { slug: "corte-color", name: "Corte + Color (tintura)", categorySlug: "combos", categoryName: "Combos", displayOrder: 1, priceMinor: 3000000 },
+  { slug: "corte-barba", name: "Corte + Barba", categorySlug: "combos", categoryName: "Combos", displayOrder: 2, priceMinor: 2000000 },
+  { slug: "global-corte-comun", name: "Global + Corte (Común)", categorySlug: "combos", categoryName: "Combos", displayOrder: 3, priceMinor: 7000000 },
+  { slug: "global-corte-premium", name: "Global + Corte (Premium)", categorySlug: "combos", categoryName: "Combos", displayOrder: 4, priceMinor: 9000000 },
+  { slug: "mechas-corte-comun", name: "Mechas + Corte (Común)", categorySlug: "combos", categoryName: "Combos", displayOrder: 5, priceMinor: 6000000 },
+  { slug: "mechas-corte-premium", name: "Mechas + Corte (Premium)", categorySlug: "combos", categoryName: "Combos", displayOrder: 6, priceMinor: 7500000 },
 ];
 
 export function formatArsMinor(amountMinor: number) {
@@ -37,14 +37,16 @@ export function formatArsMinor(amountMinor: number) {
 }
 
 export function webReservationPriceMinor(priceMinor: number | null) {
-  return priceMinor === null ? null : priceMinor + WEB_RESERVATION_FEE_MINOR;
+  return priceMinor;
 }
 
 export function effectiveServicePriceMinor(serviceName: string, priceMinor: number): number;
 export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null): number | null;
 export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null) {
   if (priceMinor === null) return null;
-  return serviceName.trim().toLowerCase() === "corte" ? 2_000_000 : priceMinor;
+  const normalized = serviceName.trim().toLowerCase().replace(/\\s+/g, " ");
+  const fixed = serviceDefinitions.find((service) => service.name.toLowerCase() === normalized)?.priceMinor;
+  return fixed ?? priceMinor;
 }
 
 const categoryDefinitions = [
