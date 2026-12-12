@@ -58,7 +58,7 @@ export async function reserve(form: FormData) {
     select: { startMinutes: true }
   });
   if (!availableSlots(date, occupied.map((item) => item.startMinutes)).includes(minutes)) redirect(`${path}&error=ocupado`);
-  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor);
+  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.id);
   const totalMinor = webReservationPriceMinor(localPriceMinor);
   const depositMinor = totalMinor === null ? null : Math.ceil(totalMinor / 2);
   let bookingId = "";
