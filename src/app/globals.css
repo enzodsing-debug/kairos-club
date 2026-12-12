@@ -104,6 +104,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .action-card p { color: var(--muted); font-size: .85rem; }
 .service-card-prices { display: grid; gap: .15rem; }
 .service-card-prices span:last-child { color: var(--accent); }
+.service-price-fixed { color: var(--accent); font: 700 1.3rem/1.1 var(--display); letter-spacing: -.02em; }
 .service-price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .service-price-grid p { display: grid; gap: .18rem; }
 .service-price-grid span { color: var(--muted); font-size: .82rem; }
