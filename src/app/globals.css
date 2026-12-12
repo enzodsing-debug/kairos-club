@@ -143,7 +143,9 @@ h3 { font-size: 1rem; font-weight: 700; }
 .branches-grid { gap: 1.25rem; }
 .branch-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
 .branch-image-wrap { overflow: hidden; aspect-ratio: 4 / 5; background: #1a1c1a; }
-.branch-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; filter: saturate(.95) contrast(1.03); }
+.branch-image-link { display: block; width: 100%; height: 100%; cursor: pointer; }
+.branch-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 54%; filter: saturate(.95) contrast(1.03); transition: transform .35s ease, filter .35s ease; }
+.branch-image-link:hover .branch-image, .branch-image-link:focus-visible .branch-image { transform: scale(1.035); filter: saturate(1.05) contrast(1.04); }
 .branch-card-content { padding: 1.4rem; display: grid; align-content: start; gap: .7rem; }
 .branch-card-content h2 { font-size: 1.5rem; }
 .branch-card-content > p { margin: 0; }
