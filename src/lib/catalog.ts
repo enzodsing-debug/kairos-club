@@ -17,7 +17,7 @@ export function publicCatalog() {
     ...category,
     services: category.services.map((service) => ({
       ...service,
-      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))
+      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branchId) }))
     }))
   })) : defaultCatalog());
 }
@@ -28,6 +28,6 @@ export function publicService(slug: string) {
       include: { branch: true }, orderBy: { branch: { displayOrder: "asc" } } } }
   }).then((service) => service ? {
     ...service,
-    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor) }))
+    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branchId) }))
   } : defaultService(slug));
 }
