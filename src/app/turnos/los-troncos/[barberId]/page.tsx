@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { availableSlots, bookingDates, bookingEnabled, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
-import { effectiveServicePriceMinor, formatArsMinor, webReservationPriceMinor } from "@/lib/service-catalog";
+import { effectiveServicePriceMinor, formatArsMinor } from "@/lib/service-catalog";
 import { BookingRealtimeRefresh } from "@/components/booking-realtime-refresh";
 
 export const dynamic = "force-dynamic";
@@ -85,12 +85,12 @@ export default async function Calendar({ params, searchParams }: { params: Promi
             <h3>{category}</h3>
             <div className="grid-three booking-services">
               {items.map((item) => {
-                const total = webReservationPriceMinor(item.priceMinor);
+                const total = item.priceMinor;
                 const rule = findPointRuleForService(item.service.name, points.rules);
                 return <label className="panel booking-service-option" key={item.serviceId}>
                   <input type="radio" name="serviceId" value={item.serviceId} defaultChecked={item.serviceId === selectedService?.serviceId} required />
                   <span><strong>{item.service.name}</strong>
-                    <span className="service-card-prices"><span>Local {formatArsMinor(item.priceMinor)}</span><span>Web {total === null ? "Consultar precio" : formatArsMinor(total)}</span></span>
+                    <span className="service-price-fixed">{total === null ? "Consultar precio" : formatArsMinor(total)}</span>
                     {rule && <span className="service-points"><span>{rule.points} puntos por servicio</span></span>}
                   </span>
                 </label>;
@@ -98,7 +98,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
             </div>
           </div>)}
         </section>
-        <p className="muted">La seña es del 50% del precio web. El saldo se abona en el local.</p>
+        <p className="muted">La seña es del 50% del precio fijo. El saldo se abona en el local.</p>
         <h2>Elegí el día</h2>
         {dates.length > 0 ? <div className="date-grid">{dates.map((item) => <Link className={`date-chip ${item === date ? "selected" : ""}`} href={`/turnos/los-troncos/${barberId}?branch=${branchSlug}&fecha=${item}${selectedService ? `&servicio=${selectedService.serviceId}` : ""}`} key={item}>
           {new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(dateAtUtc(item)!)}
