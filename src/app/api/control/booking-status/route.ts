@@ -29,12 +29,40 @@ export async function POST(request: Request) {
   const booking = await db.booking.findUnique({ where: { id }, select: { id: true, status: true, userId: true, branchId: true, localDate: true } });
   if (!booking) return Response.json({ error: "Turno no encontrado" }, { status: 404 });
   if (booking.status !== "PENDING_PAYMENT" && booking.status !== status) return Response.json({ error: "El turno ya fue resuelto" }, { status: 409 });
-  if (booking.status !== status) {
+  const bookingDate = booking.localDate.toISOString().slice(0, 10);
+  const needsBookingBonus = status === "CONFIRMED" && specialBookingDates.has(bookingDate);
+  if (booking.status !== status || needsBookingBonus) {
     await db.$transaction(async (tx) => {
-      await tx.booking.update({ where: { id }, data: { status, syncState: "SYNCED", syncedAt: new Date(), cancelledAt: status === "CANCELLED" ? new Date() : null } });
-      await tx.auditLog.create({ data: { actorId: null, action: status === "CONFIRMED" ? "booking.control_confirmed" : "booking.control_rejected", subjectId: id } });
+      if (booking.status !== status) {
+        await tx.booking.update({ where: { id }, data: { status, syncState: "SYNCED", syncedAt: new Date(), cancelledAt: status === "CANCELLED" ? new Date() : null } });
+        await tx.auditLog.create({ data: { actorId: null, action: status === "CONFIRMED" ? "booking.control_confirmed" : "booking.control_rejected", subjectId: id } });
+      }
+      if (status === "CONFIRMED" && specialBookingDates.has(bookingDate)) {
+        await tx.pointsLedger.upsert({
+          where: { id: bookingBonusLedgerId(id) },
+          create: {
+            id: bookingBonusLedgerId(id),
+            userId: booking.userId,
+            branchId: booking.branchId,
+            kind: "BOOKING_BONUS",
+            pointsDelta: bookingBonusPoints,
+            note: `Reserva confirmada para el ${bookingDate} · +${bookingBonusPoints} puntos`
+          },
+          update: {
+            userId: booking.userId,
+            branchId: booking.branchId,
+            kind: "BOOKING_BONUS",
+            pointsDelta: bookingBonusPoints,
+            note: `Reserva confirmada para el ${bookingDate} · +${bookingBonusPoints} puntos`
+          }
+        });
+      }
+      if (status === "CANCELLED") {
+        await tx.pointsLedger.deleteMany({ where: { id: bookingBonusLedgerId(id) } });
+      }
     });
     revalidatePath("/club");
+    revalidatePath("/ranking");
   }
   return Response.json({ ok: true, status });
 }
