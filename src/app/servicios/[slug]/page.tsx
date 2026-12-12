@@ -5,8 +5,7 @@ import { PageHeading } from "@/components/shell";
 import { publicService } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
-import { visiblePrice } from "@/lib/pricing";
-import { formatArsMinor, webReservationPriceMinor, WEB_RESERVATION_FEE_MINOR } from "@/lib/service-catalog";
+import { formatArsMinor } from "@/lib/service-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -26,16 +25,10 @@ export default async function ServiceDetail({ params }: { params: Promise<{ slug
     {service.coverUrl && <img className="catalog-photo" src={service.coverUrl} alt="" referrerPolicy="no-referrer" />}
     {service.branches.length ? <div className="grid-three">
       {service.branches.map((offer) => {
-        const price = visiblePrice(offer, fallback);
         return <article className="panel stack" key={offer.branchId}>
           <MapPin size={19} className="accent" aria-hidden /><h2>{offer.branch.name}</h2>
           {offer.durationMinutes && <p className="muted">{offer.durationMinutes} min aprox.</p>}
-          {offer.priceMinor === null ? <p><strong>{price.normal}</strong></p> : <div className="service-price-grid">
-            <p><span>Precio en local</span><strong>{price.normal}</strong></p>
-            <p><span>Reserva web</span><strong>{formatArsMinor(webReservationPriceMinor(offer.priceMinor)!)}</strong></p>
-          </div>}
-          {price.promotion && <p className="muted">Promoción vigente en local: {price.promotion}. {offer.promoTerms}</p>}
-          {offer.priceMinor !== null && <p className="muted">La reserva web incluye un adicional de {formatArsMinor(WEB_RESERVATION_FEE_MINOR)}.</p>}
+          {offer.priceMinor === null ? <p>{fallback}</p> : <p className="service-price-fixed"><strong>{formatArsMinor(offer.priceMinor)}</strong></p>}
           <Link href={"/sucursales#" + offer.branch.slug}>Ver sucursal</Link>
         </article>;
       })}
