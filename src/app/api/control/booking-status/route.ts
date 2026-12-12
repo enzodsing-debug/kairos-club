@@ -3,6 +3,13 @@ import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
+const specialBookingDates = new Set(["2026-12-24", "2026-12-31"]);
+const bookingBonusPoints = 10;
+
+function bookingBonusLedgerId(bookingId: string) {
+  return `booking-bonus-${bookingId}`;
+}
+
 function safeEqual(left: string, right: string) {
   if (left.length !== right.length) return false;
   let difference = 0;
@@ -19,7 +26,7 @@ export async function POST(request: Request) {
   const id = String(payload.id ?? "").trim();
   const status = payload.status === "CONFIRMED" ? "CONFIRMED" : payload.status === "CANCELLED" ? "CANCELLED" : "";
   if (!id || !status) return Response.json({ error: "Actualización inválida" }, { status: 400 });
-  const booking = await db.booking.findUnique({ where: { id }, select: { id: true, status: true } });
+  const booking = await db.booking.findUnique({ where: { id }, select: { id: true, status: true, userId: true, branchId: true, localDate: true } });
   if (!booking) return Response.json({ error: "Turno no encontrado" }, { status: 404 });
   if (booking.status !== "PENDING_PAYMENT" && booking.status !== status) return Response.json({ error: "El turno ya fue resuelto" }, { status: 409 });
   if (booking.status !== status) {
