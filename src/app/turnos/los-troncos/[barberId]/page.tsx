@@ -6,6 +6,7 @@ import { availableSlots, bookingDates, bookingEnabled, dateAtUtc, formatMinutes,
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
 import { effectiveServicePriceMinor, formatArsMinor, webReservationPriceMinor } from "@/lib/service-catalog";
+import { BookingRealtimeRefresh } from "@/components/booking-realtime-refresh";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +73,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     groups.set(item.service.category.name, group);
   }
 
-  return <section className="container page">
+  return <section className="container page"><BookingRealtimeRefresh />
     <PageHeading kicker={branch.name} title={`Turno con ${barber?.name ?? "cualquier barbero"}`}><p>Agenda especial: 24 y 31 de diciembre, de 07:00 a 10:00. Cada turno dura 30 minutos.</p></PageHeading>
     <Link className="back-link" href={`/turnos/los-troncos?branch=${branchSlug}`}>← Cambiar barbero</Link>
     <div className="stack panel">
