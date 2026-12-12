@@ -12,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 type BookingService = {
   serviceId: string;
+  branchId: string;
   priceMinor: number;
   service: { name: string; category: { name: string } };
 };
@@ -40,7 +41,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     }),
     getPointsConfiguration()
   ]) as [BookingService[], Awaited<ReturnType<typeof getPointsConfiguration>>];
-  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor) }));
+  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor, branch.id) }));
 
   const dates = bookingDates();
   const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0] ?? "";
