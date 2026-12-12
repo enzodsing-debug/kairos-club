@@ -40,11 +40,13 @@ export function webReservationPriceMinor(priceMinor: number | null) {
   return priceMinor;
 }
 
-export function effectiveServicePriceMinor(serviceName: string, priceMinor: number): number;
-export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null): number | null;
-export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null) {
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number, branchId?: string): number;
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null, branchId?: string): number | null;
+export function effectiveServicePriceMinor(serviceName: string, priceMinor: number | null, branchId?: string) {
   if (priceMinor === null) return null;
-  const normalized = serviceName.trim().toLowerCase().replace(/\\s+/g, " ");
+  const normalized = serviceName.trim().toLowerCase().replace(/\s+/g, " ");
+  const branchSlug = catalogBranches.find((branch) => branch.id === branchId || branch.slug === branchId)?.slug;
+  if (normalized === "corte") return branchSlug === "pacheco-1" ? 2_000_000 : 1_700_000;
   const fixed = serviceDefinitions.find((service) => service.name.toLowerCase() === normalized)?.priceMinor;
   return fixed ?? priceMinor;
 }
@@ -65,7 +67,7 @@ export function defaultCatalog() {
       slug: service.slug,
       name: service.name,
       displayOrder: service.displayOrder,
-      branches: catalogBranches.map((branch) => ({ branchId: branch.id, priceMinor: service.priceMinor }))
+      branches: catalogBranches.map((branch) => ({ branchId: branch.id, priceMinor: effectiveServicePriceMinor(service.name, service.priceMinor, branch.id) }))
     }))
   }));
 }
@@ -91,7 +93,7 @@ export function defaultService(slug: string) {
       branchId: branch.id,
       active: true,
       durationMinutes: null,
-      priceMinor: definition.priceMinor,
+      priceMinor: effectiveServicePriceMinor(definition.name, definition.priceMinor, branch.id),
       promoPriceMinor: null,
       promoStartsAt: null,
       promoEndsAt: null,
