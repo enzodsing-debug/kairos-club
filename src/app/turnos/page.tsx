@@ -26,13 +26,15 @@ export default async function Turnos() {
       {branches.map((branch, index) => <ScrollReveal className="scroll-reveal-shell" delay={index * 120} glitch={index === 0} key={branch.id}>
         <article className="panel branch-card turnos-branch-card">
           <div className="branch-image-wrap">
-            <Image src={branchPhotos[branch.slug] ?? "/sucursales/los-troncos.jpg"} alt={`Fachada de ${branch.name}`} width={900} height={1200} sizes="(max-width: 750px) 100vw, 33vw" className="branch-image" priority={index === 0} />
+            {bookingEnabled ? <Link className="branch-image-link" href={`/turnos/los-troncos?branch=${encodeURIComponent(branch.slug)}`} aria-label={`Elegir ${branch.name} para reservar un turno`}>
+              <Image src={branchPhotos[branch.slug] ?? "/sucursales/los-troncos.jpg"} alt={`Fachada de ${branch.name}`} width={900} height={1200} sizes="(max-width: 750px) 100vw, 33vw" className="branch-image" priority={index === 0} />
+            </Link> : <Image src={branchPhotos[branch.slug] ?? "/sucursales/los-troncos.jpg"} alt={`Fachada de ${branch.name}`} width={900} height={1200} sizes="(max-width: 750px) 100vw, 33vw" className="branch-image" priority={index === 0} />}
           </div>
           <div className="branch-card-content">
             <MapPin size={21} className="accent" aria-hidden="true" />
             <h2>{branch.name}</h2>
             <p>{branch.address}</p>
-            {bookingEnabled ? <Link className="button" href={`/turnos/los-troncos?branch=${encodeURIComponent(branch.slug)}`}>Elegir sucursal</Link> : <p className="muted">Próximamente</p>}
+            {!bookingEnabled && <p className="muted">Próximamente</p>}
           </div>
         </article>
       </ScrollReveal>)}
