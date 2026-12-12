@@ -69,7 +69,7 @@ export async function syncServiceHistoryPoints(userId: string) {
   const eligibleHistoryIds = new Set(eligibleHistory.map((record) => record.id));
   const existing = await db.pointsLedger.findMany({ where: { userId }, select: { id: true, kind: true, sourceServiceHistoryId: true } });
   const staleIds = existing
-    .filter((item) => item.kind !== "EARNED" || !item.sourceServiceHistoryId || !eligibleHistoryIds.has(item.sourceServiceHistoryId))
+    .filter((item) => item.kind !== "EARNED" && item.kind !== "BOOKING_BONUS" || item.kind === "EARNED" && (!item.sourceServiceHistoryId || !eligibleHistoryIds.has(item.sourceServiceHistoryId)))
     .map((item) => item.id);
   const existingIds = new Set(existing.map((item) => item.sourceServiceHistoryId));
   const updates = eligibleHistory.map((record) => {
