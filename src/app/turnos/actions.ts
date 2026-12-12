@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { availableSlots, bookingDates, bookingEnabled, bookingExpiresAt, dateAtUtc } from "@/lib/booking";
 import { requireCustomer } from "@/lib/session";
-import { syncBooking } from "@/lib/control-sync";
+import { syncBooking, syncBookingRequest } from "@/lib/control-sync";
 import { effectiveServicePriceMinor, webReservationPriceMinor } from "@/lib/service-catalog";
 
 export async function reserve(form: FormData) {
@@ -79,6 +79,19 @@ export async function reserve(form: FormData) {
   }
   revalidatePath("/club");
   redirect(`/turnos/solicitud/${bookingId}`);
+}
+
+export async function markWhatsAppSent(form: FormData) {
+  const user = await requireCustomer();
+  const id = String(form.get("id") ?? "").trim();
+  const booking = await db.booking.findFirst({
+    where: { id, userId: user.id, status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } }
+  });
+  if (!booking) redirect(`/turnos/solicitud/${encodeURIComponent(id)}?error=expired`);
+  const alreadySent = await db.auditLog.findFirst({ where: { subjectId: id, action: "booking.whatsapp_sent" }, select: { id: true } });
+  if (!alreadySent) await db.auditLog.create({ data: { actorId: user.id, action: "booking.whatsapp_sent", subjectId: id } });
+  const synced = await syncBookingRequest(id);
+  redirect(`/turnos/solicitud/${encodeURIComponent(id)}?sent=${synced ? "1" : "0"}`);
 }
 
 export async function cancelBooking(form: FormData) {
