@@ -19,7 +19,10 @@ export default async function Services() {
           <Scissors size={20} className="accent" aria-hidden /><div>
             <h3>{service.name}</h3>
             {(() => {
-              const prices = service.branches.map((branch) => branch.priceMinor).filter((price): price is number => price !== null);\n              const uniquePrices = [...new Set(prices)].sort((a, b) => a - b);\n              const localPrice = uniquePrices[0] ?? null;\n              const priceLabel = localPrice === null ? "Consultar precio" : uniquePrices.length > 1 ? `Desde ${formatArsMinor(localPrice)}` : formatArsMinor(localPrice);
+              const prices = service.branches.map((branch) => branch.priceMinor).filter((price): price is number => price !== null);
+              const uniquePrices = [...new Set(prices)].sort((a, b) => a - b);
+              const localPrice = uniquePrices[0] ?? null;
+              const priceLabel = localPrice === null ? "Consultar precio" : uniquePrices.length > 1 ? `Desde ${formatArsMinor(localPrice)}` : formatArsMinor(localPrice);
               const rule = findPointRuleForService(service.name, points.rules);
               return <>
                 <p className="service-price-fixed">{priceLabel}</p>
