@@ -28,6 +28,6 @@ export function publicService(slug: string) {
       include: { branch: true }, orderBy: { branch: { displayOrder: "asc" } } } }
   }).then((service) => service ? {
     ...service,
-    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branchId) }))
+    branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branch.slug ?? branch.branchId) }))
   } : defaultService(slug));
 }
