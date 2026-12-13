@@ -41,7 +41,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     }),
     getPointsConfiguration()
   ]) as [BookingService[], Awaited<ReturnType<typeof getPointsConfiguration>>];
-  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor, branch.id) }));
+  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor, branch.slug) }));
 
   const dates = bookingDates();
   const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0] ?? "";
