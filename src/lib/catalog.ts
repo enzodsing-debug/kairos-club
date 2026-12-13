@@ -12,12 +12,12 @@ export function publicCatalog() {
     where: { services: { some: { active: true } } },
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
     include: { services: { where: { active: true }, orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-      include: { branches: { where: { active: true, branch: { active: true } }, select: { branchId: true, priceMinor: true } } } } }
+      include: { branches: { where: { active: true, branch: { active: true } }, select: { branchId: true, priceMinor: true, branch: { select: { slug: true } } } } } } }
   }).then((categories) => categories.length ? categories.map((category) => ({
     ...category,
     services: category.services.map((service) => ({
       ...service,
-      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branchId) }))
+      branches: service.branches.map((branch) => ({ ...branch, priceMinor: effectiveServicePriceMinor(service.name, branch.priceMinor, branch.branch.slug ?? branch.branchId) }))
     }))
   })) : defaultCatalog());
 }
