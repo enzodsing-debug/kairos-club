@@ -21,7 +21,7 @@ export async function reserve(form: FormData) {
   const parsed = dateAtUtc(date);
   if (!parsed || !bookingDates().includes(date) || !Number.isInteger(minutes)) redirect("/turnos?error=fecha");
 
-  const branch = await db.branch.findFirst({ where: { slug: branchSlug, active: true }, select: { id: true } });
+  const branch = await db.branch.findFirst({ where: { slug: branchSlug, active: true }, select: { id: true, slug: true } });
   if (!branch) redirect("/turnos?error=sucursal");
 
   let barber = requestedBarberId === "cualquiera"
@@ -58,7 +58,7 @@ export async function reserve(form: FormData) {
     select: { startMinutes: true }
   });
   if (!availableSlots(date, occupied.map((item) => item.startMinutes)).includes(minutes)) redirect(`${path}&error=ocupado`);
-  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.id);
+  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.slug);
   const totalMinor = webReservationPriceMinor(localPriceMinor);
   const depositMinor = totalMinor === null ? null : Math.ceil(totalMinor / 2);
   let bookingId = "";
