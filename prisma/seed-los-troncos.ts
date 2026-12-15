@@ -15,7 +15,7 @@ const pachecoOneBarbers = [
   ["juampi", "Juampi", "/barberos/pacheco-juampi.jpg", "bar-p1-juampi"],
   ["agus", "Agus", "/barberos/pacheco-agus.jpg", "bar-p1-agus"],
   ["benja", "Nico", "/barberos/pacheco1-benja.jpg", "bar-p1-benja"],
-  ["lauti", "Lauti", "/barberos/pacheco-lauti.png", "bar-p1-lauti"]
+  ["lauti", "Lauti", "/barberos/pacheco-lauti.png", "bar_3cf0e683-4a05-4e55-96f3-5cef07b50ab4"]
 ] as const;
 
 const pachecoTwoBarbers = [
