@@ -21,10 +21,33 @@ export async function POST(request: Request) {
   const secret = process.env.KAIROS_CLUB_SYNC_SECRET ?? "";
   const supplied = request.headers.get("authorization") ?? "";
   if (secret.length < 32 || !supplied.startsWith("Bearer ") || !safeEqual(supplied.slice(7), secret)) return Response.json({ error: "No autorizado" }, { status: 401 });
-  let payload: { id?: string; status?: string };
-  try { payload = await request.json() as { id?: string; status?: string }; } catch { return Response.json({ error: "JSON inválido" }, { status: 400 }); }
-  const id = String(payload.id ?? "").trim();
-  const status = payload.status === "CONFIRMED" ? "CONFIRMED" : payload.status === "CANCELLED" ? "CANCELLED" : "";
+  let payload: {
+    id?: string;
+    bookingId?: string;
+    booking_id?: string;
+    clubBookingId?: string;
+    status?: string;
+    booking?: { id?: string; status?: string };
+  };
+  try {
+    payload = await request.json() as typeof payload;
+  } catch {
+    return Response.json({ error: "JSON inválido" }, { status: 400 });
+  }
+  const id = String(
+    payload.id ??
+    payload.clubBookingId ??
+    payload.bookingId ??
+    payload.booking_id ??
+    payload.booking?.id ??
+    ""
+  ).trim();
+  const rawStatus = String(payload.status ?? payload.booking?.status ?? "").toUpperCase();
+  const status = rawStatus === "CONFIRMED"
+    ? "CONFIRMED"
+    : ["CANCELLED", "REJECTED", "DECLINED"].includes(rawStatus)
+      ? "CANCELLED"
+      : "";
   if (!id || !status) return Response.json({ error: "Actualización inválida" }, { status: 400 });
   const booking = await db.booking.findUnique({ where: { id }, select: { id: true, status: true, userId: true, branchId: true, localDate: true } });
   if (!booking) return Response.json({ error: "Turno no encontrado" }, { status: 404 });
