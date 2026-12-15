@@ -64,8 +64,10 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     }
   }
 
-  const slots = date ? availableSlots(date, anyBarber ? [] : [...(occupiedByBarber.get(barber!.id) ?? new Set<number>())])
-    .filter((minutes) => !anyBarber || branch.barbers.some((item) => !(occupiedByBarber.get(item.id) ?? new Set<number>()).has(minutes))) : [];
+  const slots = date ? availableSlots(date, []) : [];
+  const isSlotUnavailable = (minutes: number) => anyBarber
+    ? branch.barbers.length === 0 || branch.barbers.every((item) => (occupiedByBarber.get(item.id) ?? new Set<number>()).has(minutes))
+    : (occupiedByBarber.get(barber!.id) ?? new Set<number>()).has(minutes);
 
   const groups = new Map<string, BookingService[]>();
   for (const item of services) {
@@ -106,7 +108,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
         </Link>)}</div> : <p>No hay fechas de reserva habilitadas en este momento.</p>}
         {query.error && <p role="alert">{query.error === "servicio" ? "Elegí un servicio válido para reservar." : "Ese horario ya no está disponible. Elegí otro."}</p>}
         <h2>Horarios disponibles</h2>
-        {!date ? <p>No hay fechas de reserva habilitadas en este momento.</p> : !openingWindow(date) ? <p>La agenda no está habilitada para este día.</p> : slots.length === 0 ? <p>No quedan horarios disponibles este día.</p> : <div className="slot-grid">{slots.map((minutes) => <button className="button outline" name="minutes" value={minutes} type="submit" key={minutes}>{formatMinutes(minutes)}</button>)}</div>}
+        {!date ? <p>No hay fechas de reserva habilitadas en este momento.</p> : !openingWindow(date) ? <p>La agenda no está habilitada para este día.</p> : slots.length === 0 ? <p>No quedan horarios disponibles este día.</p> : <div className="slot-grid">{slots.map((minutes) => { const unavailable = isSlotUnavailable(minutes); return <button className={`button outline ${unavailable ? "slot-unavailable" : ""}`} name="minutes" value={minutes} type="submit" key={minutes} disabled={unavailable} title={unavailable ? "Horario reservado" : "Elegir horario"}>{formatMinutes(minutes)}</button>; })}</div>}
         <p className="muted">Al elegir un horario se genera una solicitud y se abre WhatsApp con el mensaje listo para enviar a la barbería.</p>
       </form>}
     </div>
