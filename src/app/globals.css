@@ -250,6 +250,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .ranking-table tbody th { color: var(--accent); font: 700 1.2rem/1 var(--display); }
 .ranking-table tbody td strong { color: var(--accent); font: 700 1.25rem/1 var(--display); }
 .service-points, .service-points-detail { color: var(--accent); font-weight: 700; }
+.action-card .service-points, .action-card .service-points span, .service-points-detail { color: var(--accent); }
 .service-points { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-top: .55rem; font-size: .82rem; }
 .service-points-detail { margin-top: .6rem; }
 .points-tool { gap: 2.2rem; }
