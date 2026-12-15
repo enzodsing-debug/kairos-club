@@ -21,7 +21,7 @@ const pachecoOneBarbers = [
 const pachecoTwoBarbers = [
   ["joaquin", "Joaquín", "/barberos/pacheco2-joaquin.png", "bar-p2-joaquin"],
   ["roman", "Román", "/barberos/pacheco2-roman.jpg", "bar-p2-roman"],
-  ["benja", "Benja", "/barberos/pacheco2-benja.png", "bar-p2-benja"]
+  ["benja", "Benja", "/barberos/pacheco2-benja.png", "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"]
 ] as const;
 
 async function main() {
