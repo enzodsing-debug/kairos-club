@@ -42,7 +42,7 @@ h3 { font-size: 1rem; font-weight: 700; }
   .wordmark { width: 58px; height: 48px; border-radius: 0; }
 }
 .mobile-nav { display: none; }
-.button { min-height: 46px; padding: .7rem 1.1rem; border: 1px solid transparent; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; font-weight: 700; text-decoration: none; white-space: normal; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
+.account-link { min-width: 8.5rem; justify-content: flex-start; }\n.account-link-copy { display: grid; gap: .08rem; line-height: 1.05; text-align: left; }\n.account-link-copy small { color: var(--accent); font-size: .7rem; font-weight: 700; }\n.button { min-height: 46px; padding: .7rem 1.1rem; border: 1px solid transparent; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; font-weight: 700; text-decoration: none; white-space: normal; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button:hover { text-decoration: none; }
 .primary { background: var(--accent); color: var(--ink); box-shadow: 0 10px 30px rgba(213,255,64,.12); }
