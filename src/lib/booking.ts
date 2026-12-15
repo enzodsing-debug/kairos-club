@@ -2,6 +2,8 @@ export const slotMinutes = 30;
 export const zone = "America/Argentina/Buenos_Aires";
 export const bookingEnabled = true;
 export const bookingHoldMinutes = 30;
+const twentyMinuteBarberSlugs = new Set(["pacheco-1-juampi", "pacheco-1-carlos", "pacheco-2-benja"]);
+const twentyMinuteBarberControlIds = new Set(["bar-p1-juampi", "bar-p1-carlos", "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"]);
 const specialBookingDates: string[] = ["2026-12-24", "2026-12-31"];
 
 export function localToday(now = new Date()) {
@@ -19,6 +21,16 @@ export function bookingDates(today = localToday()) {
   return specialBookingDates.filter((date) => date >= today);
 }
 
+export function bookingSlotMinutesForBarber(barber: { slug?: string | null; controlId?: string | null; name?: string | null }) {
+  const slug = barber.slug?.toLowerCase() ?? "";
+  const controlId = barber.controlId?.toLowerCase() ?? "";
+  const name = barber.name?.trim().toLowerCase() ?? "";
+  return twentyMinuteBarberSlugs.has(slug) || twentyMinuteBarberControlIds.has(controlId) ||
+    (name === "juampi" || name === "carlos" || name === "carlitos" || (name === "benja" && slug === "pacheco-2-benja"))
+    ? 20
+    : slotMinutes;
+}
+
 export function bookingExpiresAt(now = new Date()) {
   return new Date(now.getTime() + bookingHoldMinutes * 60 * 1000);
 }
@@ -32,12 +44,12 @@ export function formatMinutes(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-export function availableSlots(date: string, occupied: number[], now = new Date()) {
+export function availableSlots(date: string, occupied: number[], now = new Date(), intervalMinutes = slotMinutes) {
   const window = openingWindow(date);
   if (!window) return [];
   const busy = new Set(occupied);
   const localTime = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
   const currentMinutes = Number(localTime.slice(0, 2)) * 60 + Number(localTime.slice(3, 5));
-  return Array.from({ length: Math.floor((window[1] - window[0]) / slotMinutes) }, (_, i) => window[0] + i * slotMinutes)
+  return Array.from({ length: Math.floor((window[1] - window[0]) / intervalMinutes) }, (_, i) => window[0] + i * intervalMinutes)
     .filter((minute) => !busy.has(minute) && (date !== localToday(now) || minute > currentMinutes));
 }
