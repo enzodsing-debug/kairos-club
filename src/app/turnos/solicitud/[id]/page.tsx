@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { bookingWhatsAppMessage, bookingWhatsAppUrl } from "@/lib/whatsapp";
 import { formatArsMinor } from "@/lib/service-catalog";
 import { formatMinutes } from "@/lib/booking";
+import { syncBookingRequest } from "@/lib/control-sync";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,9 @@ export default async function BookingRequest({ params, searchParams }: { params:
   const whatsapp = bookingWhatsAppUrl(booking.branch.phone, message);
   const whatsappStartUrl = `/turnos/solicitud/${encodeURIComponent(booking.id)}/whatsapp`;
   const sentLog = await db.auditLog.findFirst({ where: { subjectId: booking.id, action: "booking.whatsapp_sent" }, select: { id: true } });
+  if (booking.status === "PENDING_PAYMENT" && sentLog && booking.syncState === "PENDING") {
+    await syncBookingRequest(booking.id);
+  }
   return <section className="container page"><PageHeading kicker="Solicitud de turno" title="Casi está listo"><p>Enviá el mensaje a la barbería y adjuntá el comprobante de la seña.</p></PageHeading>
     <article className="panel stack">
       <h2>{booking.branch.name} · {booking.barber.name}</h2>
