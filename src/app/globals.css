@@ -173,7 +173,8 @@ h3 { font-size: 1rem; font-weight: 700; }
 .turnos-branch-card > p:first-of-type { min-height: 3.2rem; }
 .turnos-branch-card .turnos-barbers { min-height: 10rem; align-content: start; }
 .turnos-branch-card > .muted { min-height: 1.55rem; }
-.date-grid, .slot-grid { display: flex; flex-wrap: wrap; gap: .5rem; }\n.slot-grid .slot-unavailable, .slot-grid .slot-unavailable:hover { color: #858b85; border-color: #515751; background: rgba(128,136,128,.08); text-decoration: line-through; transform: none; opacity: .78; cursor: not-allowed; }
+.date-grid, .slot-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.slot-grid .slot-unavailable, .slot-grid .slot-unavailable:hover { color: #858b85; border-color: #515751; background: rgba(128,136,128,.08); text-decoration: line-through; transform: none; opacity: .78; cursor: not-allowed; }
 .date-chip { padding: .7rem .9rem; border: 1px solid var(--border); border-radius: 999px; color: var(--paper); text-decoration: none; text-transform: capitalize; }
 .date-chip.selected, .date-chip:hover { border-color: var(--accent); background: rgba(213,255,64,.12); text-decoration: none; }
 .booking-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
