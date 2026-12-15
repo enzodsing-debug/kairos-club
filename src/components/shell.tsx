@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CalendarDays, House, MapPin, Scissors, Trophy, UserRound } from "lucide-react";
 import { currentUser } from "@/lib/session";
+import { getPointsSnapshot } from "@/lib/points";
 
 export function Wordmark() {
   return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">
@@ -11,6 +12,7 @@ export function Wordmark() {
 
 export async function Shell({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
+  const points = user ? await getPointsSnapshot(user.id) : null;
   const accountTitle = user?.profile?.firstName?.trim() || "Mi cuenta";
   const links = [
     { href: "/", title: "Inicio", icon: House },
@@ -29,7 +31,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         <Link href="/barberos">Barberos</Link>
         <Link href="/ranking">Ranking</Link>
       </nav>
-      <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /> {accountTitle}</Link>
+      <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /><span className="account-link-copy"><span>{accountTitle}</span>{user && <small>{points?.balance ?? 0} pts</small>}</span></Link>
     </div></header>
     <main id="contenido">{children}</main>
     <footer className="footer"><div className="container footer-inner">
