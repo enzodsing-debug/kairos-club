@@ -22,7 +22,7 @@ export default async function Services() {
               const prices = service.branches.map((branch) => branch.priceMinor).filter((price): price is number => price !== null);
               const uniquePrices = [...new Set(prices)].sort((a, b) => a - b);
               const localPrice = uniquePrices[0] ?? null;
-              const priceLabel = localPrice === null ? "Consultar precio" : uniquePrices.length > 1 ? `Desde ${formatArsMinor(localPrice)}` : formatArsMinor(localPrice);
+              const priceLabel = localPrice === null ? "Consultar precio" : uniquePrices.length > 1 ? `Desde ${formatArsMinor(localPrice)} a ${formatArsMinor(uniquePrices[uniquePrices.length - 1])}` : formatArsMinor(localPrice);
               const rule = findPointRuleForService(service.name, points.rules);
               return <>
                 <p className="service-price-fixed">{priceLabel}</p>
