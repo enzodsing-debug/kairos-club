@@ -1,6 +1,16 @@
 import { db } from "./db";
 import { syncServiceHistoryPoints } from "./points";
 
+const CONTROL_BARBER_ID_ALIASES: Record<string, string> = {
+  // Kairos Control usa este UUID para Benjamín de Pacheco 2.
+  "bar-p2-benja": "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"
+};
+
+function resolveControlBarberId(controlId: string | null | undefined) {
+  const normalized = controlId?.trim();
+  return normalized ? CONTROL_BARBER_ID_ALIASES[normalized] ?? normalized : null;
+}
+
 export type ControlMemberServiceRecord = {
   id: string;
   type: string;
@@ -79,13 +89,14 @@ export async function syncBooking(id: string): Promise<boolean> {
   const target = new URL(url);
   if (target.protocol !== "https:" || target.pathname !== "/api/club-bookings") return false;
   const booking = await db.booking.findUnique({ where: { id }, include: { user: { include: { profile: true } }, branch: true, barber: true } });
-  if (!booking || !booking.branch.controlId || !booking.barber.controlId) return false;
+  const controlBarberId = resolveControlBarberId(booking?.barber.controlId);
+  if (!booking || !booking.branch.controlId || !controlBarberId) return false;
   try {
     const response = await fetch(target, {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(8000),
       headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
       body: JSON.stringify({
-        id: booking.id, branchId: booking.branch.controlId, barberId: booking.barber.controlId,
+        id: booking.id, clubBookingId: booking.id, bookingId: booking.id, branchId: booking.branch.controlId, barberId: controlBarberId,
         customerName: `${booking.user.profile?.firstName ?? ""} ${booking.user.profile?.lastName ?? ""}`.trim(),
         customerEmail: booking.user.email, customerPhone: booking.user.profile?.phone ?? "",
         localDate: booking.localDate.toISOString().slice(0, 10), startMinutes: booking.startMinutes,
@@ -105,7 +116,8 @@ export async function syncBookingRequest(id: string): Promise<boolean> {
   const target = new URL(url);
   if (target.protocol !== "https:" || target.pathname !== "/api/club-bookings") return false;
   const booking = await db.booking.findUnique({ where: { id }, include: { user: { include: { profile: true } }, branch: true, barber: true } });
-  if (!booking || booking.status !== "PENDING_PAYMENT" || !booking.branch.controlId || !booking.barber.controlId) return false;
+  const controlBarberId = resolveControlBarberId(booking?.barber.controlId);
+  if (!booking || booking.status !== "PENDING_PAYMENT" || !booking.branch.controlId || !controlBarberId) return false;
   const sentLog = await db.auditLog.findFirst({ where: { subjectId: id, action: "booking.whatsapp_sent" }, orderBy: { createdAt: "desc" } });
   if (!sentLog) return false;
   try {
@@ -113,7 +125,7 @@ export async function syncBookingRequest(id: string): Promise<boolean> {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(8000),
       headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
       body: JSON.stringify({
-        id: booking.id, branchId: booking.branch.controlId, barberId: booking.barber.controlId,
+        id: booking.id, clubBookingId: booking.id, bookingId: booking.id, branchId: booking.branch.controlId, barberId: controlBarberId,
         customerName: `${booking.user.profile?.firstName ?? ""} ${booking.user.profile?.lastName ?? ""}`.trim(),
         customerEmail: booking.user.email, customerPhone: booking.user.profile?.phone ?? "",
         localDate: booking.localDate.toISOString().slice(0, 10), startMinutes: booking.startMinutes,
