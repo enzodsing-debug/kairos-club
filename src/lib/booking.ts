@@ -2,8 +2,8 @@ export const slotMinutes = 30;
 export const zone = "America/Argentina/Buenos_Aires";
 export const bookingEnabled = true;
 export const bookingHoldMinutes = 30;
-const twentyMinuteBarberSlugs = new Set(["pacheco-1-juampi", "pacheco-1-carlos", "pacheco-2-benja"]);
-const twentyMinuteBarberControlIds = new Set(["bar-p1-juampi", "bar-p1-carlos", "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"]);
+const twentyMinuteBarberSlugs = new Set(["pacheco-1-juampi", "pacheco-1-carlos", "pacheco-1-benja"]);
+const twentyMinuteBarberControlIds = new Set(["bar-p1-juampi", "bar-p1-carlos", "bar-p1-benja"]);
 const specialBookingDates: string[] = ["2026-12-24", "2026-12-31"];
 
 export function localToday(now = new Date()) {
@@ -26,7 +26,7 @@ export function bookingSlotMinutesForBarber(barber: { slug?: string | null; cont
   const controlId = barber.controlId?.toLowerCase() ?? "";
   const name = barber.name?.trim().toLowerCase() ?? "";
   return twentyMinuteBarberSlugs.has(slug) || twentyMinuteBarberControlIds.has(controlId) ||
-    (name === "juampi" || name === "carlos" || name === "carlitos" || (name === "benja" && slug === "pacheco-2-benja"))
+    (name === "juampi" || name === "carlos" || name === "carlitos" || (name === "nico" && slug === "pacheco-1-benja"))
     ? 20
     : slotMinutes;
 }
