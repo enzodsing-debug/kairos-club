@@ -3,7 +3,8 @@ import { syncServiceHistoryPoints } from "./points";
 
 const CONTROL_BARBER_ID_ALIASES: Record<string, string> = {
   // Kairos Control usa este UUID para Benjamín de Pacheco 2.
-  "bar-p2-benja": "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"
+  "bar-p2-benja": "bar_0786a73c-2b93-40bb-bc2e-af03cc302967",
+  "bar-p1-lauti": "bar_3cf0e683-4a05-4e55-96f3-5cef07b50ab4"
 };
 
 function resolveControlBarberId(controlId: string | null | undefined) {
