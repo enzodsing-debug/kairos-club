@@ -14,7 +14,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { min-height: 100%; scroll-behavior: smooth; }
-body { margin: 0; background: radial-gradient(circle at 50% -10%, #1f291a 0, var(--bg) 34rem); color: var(--paper); font: 1rem/1.55 var(--body); }
+body { margin: 0; overflow-x: hidden; background: radial-gradient(circle at 50% -10%, #1f291a 0, var(--bg) 34rem); color: var(--paper); font: 1rem/1.55 var(--body); }
 main { min-height: calc(100svh - 165px); }
 a { color: var(--accent); text-underline-offset: .25em; }
 a:hover { text-decoration: underline; }
@@ -313,8 +313,10 @@ h3 { font-size: 1rem; font-weight: 700; }
   .container { width: calc(100% - 2rem); }
   .header-inner { min-height: 58px; }
   .desktop-nav, .account-link { display: none; }
-  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); border-top: 1px solid var(--border); background: #181612; padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom)); }
-  .mobile-nav a { min-height: 49px; text-decoration: none; display: grid; justify-items: center; align-content: center; gap: .2rem; font-size: .71rem; color: var(--paper); }
+  .mobile-nav { position: fixed; inset: auto 0 0; z-index: 5; display: block; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); background: #181612; padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom)); }
+  .mobile-nav::-webkit-scrollbar { display: none; }
+  .mobile-nav-inner { display: flex; justify-content: center; width: max-content; min-width: 100%; }
+  .mobile-nav a { flex: 0 0 72px; min-height: 49px; text-decoration: none; display: grid; justify-items: center; align-content: center; gap: .2rem; font-size: .68rem; color: var(--paper); }
   .mobile-nav svg { color: var(--accent); }
   .hero { display: flex; min-height: 0; flex-direction: column-reverse; align-items: stretch; }
   .hero-prizes { height: min(75vw, 430px); min-height: 300px; }
@@ -352,4 +354,8 @@ h3 { font-size: 1rem; font-weight: 700; }
   .points-services-grid, .points-rewards-grid { grid-template-columns: 1fr; }
   .points-information-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 390px) { .field-pair { grid-template-columns: 1fr; } }
+@media (max-width: 390px) {
+  .field-pair { grid-template-columns: 1fr; }
+  .mobile-nav-inner { justify-content: flex-start; }
+  .mobile-nav a { flex-basis: 64px; font-size: .62rem; }
+}
