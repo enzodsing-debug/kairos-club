@@ -134,7 +134,9 @@ export async function syncBookingRequest(id: string): Promise<boolean> {
         requestSentAt: sentLog.createdAt.toISOString(), createdAt: booking.createdAt.toISOString()
       })
     });
-    return response.ok;
+    if (!response.ok) return false;
+    await db.booking.updateMany({ where: { id, status: "PENDING_PAYMENT" }, data: { syncState: "SYNCED", syncedAt: new Date() } });
+    return true;
   } catch { return false; }
 }
 
