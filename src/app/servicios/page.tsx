@@ -14,7 +14,7 @@ export default async function Services() {
     <ScrollReveal glitch><PageHeading kicker="Kairos Barbería" title="Servicios"><p>Conocé todos nuestros servicios con precios fijos y transparentes.</p></PageHeading></ScrollReveal>
     {categories.length === 0 && <p className="panel">Todavía no hay servicios publicados.</p>}
     {categories.map((category, categoryIndex) => <ScrollReveal className="scroll-reveal-shell" delay={categoryIndex * 120} glitch={categoryIndex === 0} key={category.id}><section className="catalog-group">
-      <h2>{category.name}</h2><div className="grid-three">
+      <h2>{category.name}</h2>\n      {category.name.toLowerCase() === "cabello" && <article className="panel santi-service-highlight">\n        <div><span className="santi-service-kicker">Precio especial · Santi Kairos</span><h3>Corte Santi Kairos</h3><p>Disponible en las tres sucursales.</p></div>\n        <div className="santi-service-price"><strong>$30.000</strong><span>20 puntos por servicio · Acumulás 20 pts</span></div>\n      </article>}\n      <div className="grid-three">
         {category.services.map((service, serviceIndex) => <ScrollReveal className="scroll-reveal-shell" delay={serviceIndex * 110} key={service.id}><Link href={`/servicios/${service.slug}`} className="action-card">
           <Scissors size={20} className="accent" aria-hidden /><div>
             <h3>{service.name}</h3>
