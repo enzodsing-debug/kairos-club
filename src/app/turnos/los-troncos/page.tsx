@@ -38,7 +38,6 @@ export default async function LosTroncos({ searchParams }: { searchParams: Promi
               className={"panel stack barber-choice " + (featured ? "featured-barber-choice" : "")}
               href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`}
             >
-              {featured ? <span className="featured-barber-badge">Dueño</span> : null}
               {barber.photoUrl ? <img className="catalog-photo" src={barber.photoUrl} alt={`Foto de ${barber.name}`} /> : null}
               <h2>{barber.name}</h2>
               <span className="button">Ver horarios</span>
