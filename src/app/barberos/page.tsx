@@ -2,7 +2,7 @@
 import { PageHeading } from "@/components/shell";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
-import { displayBarberName } from "@/lib/barbers";
+import { displayBarberName, isFeaturedBarber } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,8 @@ export default async function Barbers() {
       <h2>{group.name}</h2>
       <div className="grid-three">{group.barbers.map((barber, barberIndex) => {
         const name = displayBarberName(barber);
-        return <ScrollReveal className="scroll-reveal-shell" delay={barberIndex * 110} glitch={barberIndex === 0} key={barber.id}><article className="panel stack">
+        return <ScrollReveal className="scroll-reveal-shell" delay={barberIndex * 110} glitch={barberIndex === 0} key={barber.id}><article className={"panel stack " + (isFeaturedBarber(barber) ? "featured-barber-card" : "")}>
+          {isFeaturedBarber(barber) && <span className="featured-barber-badge">Dueño</span>}
           {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Retrato de ${name}`} loading="lazy" referrerPolicy="no-referrer" />}
           <h3>{name}</h3>
           {barber.bio && <p>{barber.bio}</p>}
