@@ -4,6 +4,7 @@ import { PageHeading } from "@/components/shell";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
 import { bookingEnabled } from "@/lib/booking";
+import { isFeaturedBarber } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
@@ -30,8 +31,9 @@ export default async function LosTroncos({ searchParams }: { searchParams: Promi
         </Link>
       </ScrollReveal>
       {branch.barbers.map((barber, index) => <ScrollReveal className="scroll-reveal-shell" delay={(index + 1) * 110} key={barber.id}>
-        <Link className="panel stack barber-choice" href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- Fotos propias del equipo. */}
+        <Link className={"panel stack barber-choice " + (isFeaturedBarber(barber) ? "featured-barber-choice" : "")} href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`}>
+          {isFeaturedBarber(barber) && <span className="featured-barber-badge">Dueño</span>}
+          {/* eslint-disable-next-line @next/next/no-img-element -- Fotos propias del equipo. */
           {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Foto de ${barber.name}`} />}
           <h2>{barber.name}</h2><span className="button">Ver horarios</span>
         </Link>
