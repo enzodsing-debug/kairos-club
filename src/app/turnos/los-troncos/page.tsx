@@ -30,14 +30,22 @@ export default async function LosTroncos({ searchParams }: { searchParams: Promi
           <span className="button">Elegir cualquiera</span>
         </Link>
       </ScrollReveal>
-      {branch.barbers.map((barber, index) => <ScrollReveal className="scroll-reveal-shell" delay={(index + 1) * 110} key={barber.id}>
-        <Link className={"panel stack barber-choice " + (isFeaturedBarber(barber) ? "featured-barber-choice" : "")} href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`}>
-          {isFeaturedBarber(barber) && <span className="featured-barber-badge">Dueño</span>}
-          {/* eslint-disable-next-line @next/next/no-img-element -- Fotos propias del equipo. */
-          {barber.photoUrl && <img className="catalog-photo" src={barber.photoUrl} alt={`Foto de ${barber.name}`} />}
-          <h2>{barber.name}</h2><span className="button">Ver horarios</span>
-        </Link>
-      </ScrollReveal>)}
+      {branch.barbers.map((barber, index) => {
+        const featured = isFeaturedBarber(barber);
+        return (
+          <ScrollReveal className="scroll-reveal-shell" delay={(index + 1) * 110} key={barber.id}>
+            <Link
+              className={"panel stack barber-choice " + (featured ? "featured-barber-choice" : "")}
+              href={`/turnos/los-troncos/${barber.id}?branch=${branchSlug}`}
+            >
+              {featured ? <span className="featured-barber-badge">Dueño</span> : null}
+              {barber.photoUrl ? <img className="catalog-photo" src={barber.photoUrl} alt={`Foto de ${barber.name}`} /> : null}
+              <h2>{barber.name}</h2>
+              <span className="button">Ver horarios</span>
+            </Link>
+          </ScrollReveal>
+        );
+      })}
     </div> : <p className="panel">La agenda de esta sucursal todavía no está disponible.</p>}
   </section>;
 }
