@@ -374,3 +374,7 @@ h3 { font-size: 1rem; font-weight: 700; }
   .mobile-nav-inner { justify-content: flex-start; }
   .mobile-nav a { flex-basis: 64px; font-size: .62rem; }
 }
+
+
+.booking-manual-refresh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; flex-wrap: wrap; }
+@media (max-width: 600px) { .booking-manual-refresh { align-items: flex-start; flex-direction: column; } }
