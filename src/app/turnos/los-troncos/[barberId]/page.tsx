@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/shell";
 import { db } from "@/lib/db";
-import { availableSlots, bookingDates, bookingEnabled, bookingSlotMinutesForBarber, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
+import { availableSlots, bookingDates, bookingEnabled, bookingEndMinutesForBarber, bookingSlotMinutesForBarber, dateAtUtc, formatMinutes, openingWindow } from "@/lib/booking";
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
 import { effectiveServicePriceMinor, formatArsMinor } from "@/lib/service-catalog";
@@ -70,13 +70,13 @@ export default async function Calendar({ params, searchParams }: { params: Promi
 
   const slots = date
     ? anyBarber
-      ? [...new Set(branch.barbers.flatMap((item) => availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(item))))].sort((left, right) => left - right)
-      : availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(barber!))
+      ? [...new Set(branch.barbers.flatMap((item) => availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(item), bookingEndMinutesForBarber(item))))].sort((left, right) => left - right)
+      : availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(barber!), bookingEndMinutesForBarber(barber!))
     : [];
   const isSlotUnavailable = (minutes: number) => {
     if (!anyBarber) return (occupiedByBarber.get(barber!.id) ?? new Set<number>()).has(minutes);
     const eligibleBarbers = branch.barbers.filter((item) =>
-      availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(item)).includes(minutes)
+      availableSlots(date, [], new Date(), bookingSlotMinutesForBarber(item), bookingEndMinutesForBarber(item)).includes(minutes)
     );
     return eligibleBarbers.length === 0 || eligibleBarbers.every((item) =>
       (occupiedByBarber.get(item.id) ?? new Set<number>()).has(minutes)
@@ -85,6 +85,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
   const slotDescription = anyBarber
     ? "Los horarios se asignan según la disponibilidad de cada barbero."
     : `Cada turno dura ${bookingSlotMinutesForBarber(barber!)} minutos.`;
+  const agendaHours = anyBarber || bookingEndMinutesForBarber(barber) === 1_320 ? "07:00 a 22:00" : "07:00 a 10:00";
 
   const groups = new Map<string, BookingService[]>();
   for (const item of services) {
@@ -94,7 +95,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
   }
 
   return <section className="container page"><BookingRealtimeRefresh />
-    <PageHeading kicker={branch.name} title={`Turno con ${barber?.name ?? "cualquier barbero"}`}><p>Agenda especial: 24 y 31 de diciembre, de 07:00 a 10:00. {slotDescription}</p></PageHeading>
+    <PageHeading kicker={branch.name} title={`Turno con ${barber?.name ?? "cualquier barbero"}`}><p>Agenda especial: 24 y 31 de diciembre, de {agendaHours}. {slotDescription}</p></PageHeading>
     <Link className="back-link" href={`/turnos/los-troncos?branch=${branchSlug}`}>← Cambiar barbero</Link>
     <div className="stack panel">
       <h2>Elegí el servicio</h2>
