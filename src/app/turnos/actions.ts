@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { availableSlots, bookingDates, bookingEnabled, bookingExpiresAt, bookingSlotMinutesForBarber, dateAtUtc } from "@/lib/booking";
+import { availableSlots, bookingDates, bookingEnabled, bookingEndMinutesForBarber, bookingExpiresAt, bookingSlotMinutesForBarber, dateAtUtc } from "@/lib/booking";
 import { requireCustomer } from "@/lib/session";
 import { syncBooking, syncBookingRequest } from "@/lib/control-sync";
 import { effectiveServicePriceMinor, webReservationPriceMinor } from "@/lib/service-catalog";
@@ -43,7 +43,7 @@ export async function reserve(form: FormData) {
     for (const item of occupied) occupiedByBarber.set(item.barberId, [...(occupiedByBarber.get(item.barberId) ?? []), item.startMinutes]);
     const candidates = barbers
       .map((item) => ({ barber: item, occupied: occupiedByBarber.get(item.id) ?? [] }))
-      .filter((item) => availableSlots(date, item.occupied, new Date(), bookingSlotMinutesForBarber(item.barber)).includes(minutes))
+      .filter((item) => availableSlots(date, item.occupied, new Date(), bookingSlotMinutesForBarber(item.barber), bookingEndMinutesForBarber(item.barber)).includes(minutes))
       .sort((left, right) => left.occupied.length - right.occupied.length || left.barber.displayOrder - right.barber.displayOrder || left.barber.name.localeCompare(right.barber.name, "es"));
     barber = candidates[0]?.barber ?? null;
   }
@@ -58,7 +58,7 @@ export async function reserve(form: FormData) {
     where: { barberId: barber.id, localDate: parsed, OR: [{ status: "CONFIRMED" }, { status: "PENDING_PAYMENT", expiresAt: { gt: new Date() } }] },
     select: { startMinutes: true }
   });
-  if (!availableSlots(date, occupied.map((item) => item.startMinutes), new Date(), bookingSlotMinutesForBarber(barber)).includes(minutes)) redirect(`${path}&error=ocupado`);
+  if (!availableSlots(date, occupied.map((item) => item.startMinutes), new Date(), bookingSlotMinutesForBarber(barber), bookingEndMinutesForBarber(barber)).includes(minutes)) redirect(`${path}&error=ocupado`);
   const localPriceMinor = effectiveBarberServicePriceMinor(
     offering.service.name,
     effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.slug),
