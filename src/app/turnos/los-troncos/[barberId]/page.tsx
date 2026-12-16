@@ -6,6 +6,7 @@ import { availableSlots, bookingDates, bookingEnabled, bookingSlotMinutesForBarb
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
 import { effectiveServicePriceMinor, formatArsMinor } from "@/lib/service-catalog";
+import { effectiveBarberServicePriceMinor } from "@/lib/barbers";
 import { BookingRealtimeRefresh } from "@/components/booking-realtime-refresh";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,10 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     }),
     getPointsConfiguration()
   ]) as [BookingService[], Awaited<ReturnType<typeof getPointsConfiguration>>];
-  const services = serviceRows.map((item) => ({ ...item, priceMinor: effectiveServicePriceMinor(item.service.name, item.priceMinor, branch.slug) }));
+  const services = serviceRows.map((item) => ({
+    ...item,
+    priceMinor: effectiveBarberServicePriceMinor(item.service.name, effectiveServicePriceMinor(item.service.name, item.priceMinor, branch.slug), barber)
+  }));
 
   const dates = bookingDates();
   const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0] ?? "";
