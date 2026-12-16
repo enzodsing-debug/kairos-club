@@ -107,7 +107,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .action-card p { color: var(--muted); font-size: .85rem; }
 .service-card-prices { display: grid; gap: .15rem; }
 .service-card-prices span:last-child { color: var(--accent); }
-.service-price-fixed { color: var(--accent); font: 700 1.3rem/1.1 var(--display); letter-spacing: -.02em; }
+.service-price-fixed { color: var(--accent); font: 700 1.3rem/1.1 var(--display); letter-spacing: -.02em; }\n.santi-service-highlight { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; border-color: var(--accent); background: linear-gradient(135deg, rgba(213,255,64,.18), rgba(23,26,23,.97)); box-shadow: 0 0 0 1px rgba(213,255,64,.18), 0 16px 36px rgba(213,255,64,.08); }\n.santi-service-highlight h3 { margin: .35rem 0 .25rem; font-size: clamp(1.35rem, 2vw, 2rem); }\n.santi-service-highlight p { margin: 0; color: var(--muted); }\n.santi-service-kicker, .santi-service-price span { color: var(--accent); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }\n.santi-service-price { display: grid; justify-items: end; gap: .35rem; text-align: right; }\n.santi-service-price strong { color: var(--accent); font: 800 clamp(1.7rem, 3vw, 2.6rem)/1 var(--display); }\n.santi-service-price span { letter-spacing: .02em; text-transform: none; }\n
 .service-price-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 .service-price-grid p { display: grid; gap: .18rem; }
 .service-price-grid span { color: var(--muted); font-size: .82rem; }
@@ -355,7 +355,7 @@ h3 { font-size: 1rem; font-weight: 700; }
   .points-real-balance { grid-template-columns: 1fr; }
   .points-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .points-services-grid, .points-rewards-grid { grid-template-columns: 1fr; }
-  .points-information-grid { grid-template-columns: 1fr; }
+  .points-information-grid { grid-template-columns: 1fr; }\n  .santi-service-highlight { align-items: flex-start; flex-direction: column; }\n  .santi-service-price { justify-items: start; text-align: left; }
 }
 @media (max-width: 390px) {
   .field-pair { grid-template-columns: 1fr; }
