@@ -169,6 +169,9 @@ h3 { font-size: 1rem; font-weight: 700; }
 .barber-choice { color: var(--paper); text-decoration: none; }
 .barber-choice:hover { border-color: var(--accent); text-decoration: none; }
 .barber-choice .catalog-photo { aspect-ratio: 4 / 5; max-height: 22rem; object-position: center 30%; }
+.barber-choice.featured-barber-choice, .featured-barber-card { position: relative; border-color: var(--accent); background: linear-gradient(145deg, rgba(213,255,64,.18), rgba(23,26,23,.97)); box-shadow: 0 0 0 1px rgba(213,255,64,.22), 0 18px 44px rgba(213,255,64,.1); }
+.barber-choice.featured-barber-choice:hover, .featured-barber-card:hover { border-color: #efff9b; }
+.featured-barber-badge { align-self: flex-start; padding: .35rem .7rem; border-radius: 999px; color: var(--ink); background: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .turnos-barbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
 .turnos-barber { display: grid; gap: .35rem; min-width: 0; text-align: center; font-size: .78rem; }
 .turnos-barber img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; object-position: center 30%; border-radius: .45rem; }
