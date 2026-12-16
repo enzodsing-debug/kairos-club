@@ -49,7 +49,9 @@ export default async function Calendar({ params, searchParams }: { params: Promi
 
   const dates = bookingDates();
   const date = dates.includes(query.fecha ?? "") ? query.fecha! : dates[0] ?? "";
-  const selectedService = services.find((item) => item.serviceId === query.servicio) ?? services[0];
+  const selectedService = services.find((item) => item.serviceId === query.servicio)
+    ?? services.find((item) => item.service.category.name.trim().toLocaleLowerCase("es") === "cabello")
+    ?? services[0];
 
   const occupiedByBarber = new Map<string, Set<number>>();
   if (date && branch.barbers.length > 0) {
