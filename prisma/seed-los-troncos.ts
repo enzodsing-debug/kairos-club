@@ -3,14 +3,15 @@ import { serviceDefinitions } from "../src/lib/service-catalog";
 
 // Datos confirmados por Kairos Caja y por el material entregado por el dueño.
 const barbers = [
+  ["santi", "Santi Vayva", "/barberos/santi.jpg", "bar_eefedc2b-d9b8-403c-8353-9c08fee06bbd"],
   ["lucas", "Lucas", "/barberos/lucas.jpg", "bar-lt-lucas"],
   ["agustin", "Agustín", "/barberos/agustin.jpg", "bar-lt-agus"],
   ["brian", "Brian", "/barberos/brian.jpg", "bar-lt-brian"],
-  ["gonza", "Gonza", "/barberos/gonza.jpg", "bar-lt-gonza"],
-  ["santi", "Santi Vayva", "/barberos/santi.jpg", "bar_eefedc2b-d9b8-403c-8353-9c08fee06bbd"]
+  ["gonza", "Gonza", "/barberos/gonza.jpg", "bar-lt-gonza"]
 ] as const;
 
 const pachecoOneBarbers = [
+  ["santi", "Santi Vayva", "/barberos/santi.jpg", "bar_86b25c3b-2a51-4161-8fb0-dd6e00424013"],
   ["carlos", "Carlos", "/barberos/pacheco-carlos.jpg", "bar-p1-carlos"],
   ["juampi", "Juampi", "/barberos/pacheco-juampi.jpg", "bar-p1-juampi"],
   ["agus", "Agus", "/barberos/pacheco-agus.jpg", "bar-p1-agus"],
@@ -19,6 +20,7 @@ const pachecoOneBarbers = [
 ] as const;
 
 const pachecoTwoBarbers = [
+  ["santi", "Santi Vayva", "/barberos/santi.jpg", "bar_b96cd556-b0eb-4caa-a846-174ac1994527"],
   ["joaquin", "Joaquín", "/barberos/pacheco2-joaquin.png", "bar-p2-joaquin"],
   ["roman", "Román", "/barberos/pacheco2-roman.jpg", "bar-p2-roman"],
   ["benja", "Benja", "/barberos/pacheco2-benja.png", "bar_0786a73c-2b93-40bb-bc2e-af03cc302967"]
