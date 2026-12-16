@@ -93,6 +93,17 @@ export default async function Calendar({ params, searchParams }: { params: Promi
     group.push(item);
     groups.set(item.service.category.name, group);
   }
+  const categoryPriority = (category: string) => {
+    const normalized = category.trim().toLocaleLowerCase("es");
+    if (normalized === "cabello") return 0;
+    if (normalized === "barba") return 1;
+    if (normalized === "colores" || normalized === "color") return 2;
+    if (normalized === "combos" || normalized === "combo") return 3;
+    return 4;
+  };
+  const orderedGroups = [...groups.entries()].sort(([left], [right]) =>
+    categoryPriority(left) - categoryPriority(right) || left.localeCompare(right, "es")
+  );
 
   return <section className="container page"><BookingRealtimeRefresh />
     <PageHeading kicker={branch.name} title={`Turno con ${barber?.name ?? "cualquier barbero"}`}><p>Agenda especial: 24 y 31 de diciembre, de {agendaHours}. {slotDescription}</p></PageHeading>
@@ -102,7 +113,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
       {!services.length ? <p>No hay servicios habilitados para reservar en esta sucursal.</p> : <form action={reserve} className="stack">
         <input type="hidden" name="branchSlug" value={branchSlug} /><input type="hidden" name="barberId" value={barberId} /><input type="hidden" name="date" value={date} />
         <section className="booking-service-groups" aria-label="Servicios disponibles">
-          {[...groups.entries()].map(([category, items]) => <div className="booking-service-group" key={category}>
+          {orderedGroups.map(([category, items]) => <div className="booking-service-group" key={category}>
             <h3>{category}</h3>
             <div className="grid-three booking-services">
               {items.map((item) => {
