@@ -8,6 +8,7 @@ import { availableSlots, bookingDates, bookingEnabled, bookingExpiresAt, booking
 import { requireCustomer } from "@/lib/session";
 import { syncBooking, syncBookingRequest } from "@/lib/control-sync";
 import { effectiveServicePriceMinor, webReservationPriceMinor } from "@/lib/service-catalog";
+import { effectiveBarberServicePriceMinor } from "@/lib/barbers";
 
 export async function reserve(form: FormData) {
   if (!bookingEnabled) redirect("/turnos?estado=proximamente");
@@ -58,7 +59,11 @@ export async function reserve(form: FormData) {
     select: { startMinutes: true }
   });
   if (!availableSlots(date, occupied.map((item) => item.startMinutes), new Date(), bookingSlotMinutesForBarber(barber)).includes(minutes)) redirect(`${path}&error=ocupado`);
-  const localPriceMinor = effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.slug);
+  const localPriceMinor = effectiveBarberServicePriceMinor(
+    offering.service.name,
+    effectiveServicePriceMinor(offering.service.name, offering.priceMinor, branch.slug),
+    barber
+  );
   const totalMinor = webReservationPriceMinor(localPriceMinor);
   const depositMinor = totalMinor === null ? null : Math.ceil(totalMinor / 2);
   let bookingId = "";
