@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { CalendarDays, House, MapPin, Scissors, Trophy, UserRound, UsersRound } from "lucide-react";
+import { CalendarDays, House, MapPin, Package, Scissors, Trophy, UserRound, UsersRound } from "lucide-react";
 import { currentUser } from "@/lib/session";
 import { getPointsSnapshot } from "@/lib/points";
 
@@ -17,6 +17,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   const links = [
     { href: "/", title: "Inicio", icon: House },
     { href: "/servicios", title: "Servicios", icon: Scissors },
+    { href: "/productos", title: "Productos", icon: Package },
     { href: "/turnos", title: "Turnos", icon: CalendarDays },
     { href: "/sucursales", title: "Sucursales", icon: MapPin },
     { href: "/barberos", title: "Barberos", icon: UsersRound },
@@ -28,7 +29,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     <header className="header"><div className="container header-inner">
       <Wordmark />
       <nav className="desktop-nav" aria-label="Navegación principal">
-        {links.slice(1, 6).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
+        {links.slice(1, -1).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
       </nav>
       <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /><span className="account-link-copy"><span>{accountTitle}</span>{user && <small>{points?.balance ?? 0} pts</small>}</span></Link>
     </div></header>
