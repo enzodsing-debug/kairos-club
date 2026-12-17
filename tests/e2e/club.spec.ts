@@ -10,12 +10,14 @@ test("registro, acceso, perfil privado y autorización entre roles", async ({ pa
   await page.getByLabel("Nombre", { exact: true }).fill("Mar");
   await page.getByLabel("Apellido").fill("Prueba");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel(/Contraseña/).fill(password);
+  await page.getByLabel("Teléfono", { exact: true }).fill("1123456789");
+  await page.getByLabel("Fecha de nacimiento", { exact: true }).fill("1995-06-15");
+  await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.getByLabel(/Acepto los términos/).check();
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await expect(page).toHaveURL(/ingresar\?alta=1$/);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("heading", { name: "Hola, Mar." })).toBeVisible();
   await page.getByRole("link", { name: "Editar perfil" }).click();
@@ -27,7 +29,7 @@ test("registro, acceso, perfil privado y autorización entre roles", async ({ pa
   await page.goto("/admin");
   await expect(page).toHaveURL(/admin\/ingresar$/);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.locator("form").getByRole("alert")).toHaveText("Email o contraseña incorrectos.");
   await page.goto("/club");
@@ -40,7 +42,7 @@ test("registro, acceso, perfil privado y autorización entre roles", async ({ pa
 test("administración puede publicar un servicio y asignar su sucursal", async ({ page }) => {
   await page.goto("/admin/ingresar");
   await page.getByLabel("Email").fill("admin@kairos.test");
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page.getByRole("heading", { name: "Administración", exact: true })).toBeVisible();
   const adminArea = page.locator("#servicios-admin");
@@ -69,8 +71,8 @@ test("administración puede publicar un servicio y asignar su sucursal", async (
 test("portada adaptable, manifest, iconos y fallback offline", async ({ page, request, context }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Tu estilo.*Tu club/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sumarme al club" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Sorteo.*fin de año/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Registrarme para participar/i })).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest.display).toBe("standalone");
