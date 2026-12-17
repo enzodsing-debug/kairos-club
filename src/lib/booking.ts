@@ -57,7 +57,7 @@ export function formatMinutes(minutes: number) {
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-export function availableSlots(date: string, occupied: number[], now = new Date(), intervalMinutes = slotMinutes, endMinutes = 600) {
+export function availableSlots(date: string, occupied: number[], now = new Date(), intervalMinutes = slotMinutes, endMinutes = 1_320) {
   const window = openingWindow(date);
   if (!window) return [];
   const busy = new Set(occupied);
