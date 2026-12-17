@@ -378,3 +378,16 @@ h3 { font-size: 1rem; font-weight: 700; }
 
 .booking-manual-refresh { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 1rem; flex-wrap: wrap; }
 @media (max-width: 600px) { .booking-manual-refresh { align-items: flex-start; flex-direction: column; } }
+
+
+.product-catalog-group { margin-top: 4rem; }
+.product-grid { align-items: stretch; }
+.product-card { display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden; align-items: stretch; }
+.product-card-image { aspect-ratio: 1 / 1; overflow: hidden; background: #111510; }
+.product-card-image img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+.product-card:hover .product-card-image img { transform: scale(1.03); }
+.product-card-copy { display: grid; gap: .5rem; padding: 1.1rem; }
+.product-card-copy h3 { margin: 0; }
+.product-description { min-height: 2.8em; margin: 0; color: var(--muted); }
+.product-points { margin: 0; color: var(--accent); font-weight: 700; }
+@media (max-width: 700px) { .product-card-copy { padding: 1rem; } .product-description { min-height: auto; } }
