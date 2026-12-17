@@ -11,7 +11,7 @@ function addMonths(date: Date, months: number) {
 export function findPointRuleForService(name: string, rules: PointServiceRule[], kind: "SERVICE" | "PRODUCT" = "SERVICE") {
   const normalized = normalizePointName(name);
   const premium = /premium/i.test(name);
-  const barberProduct = /^(cera|polvo texturizador|beard oil|serum|shampoo)(?: |$)/.test(normalized);
+  const barberProduct = /^(cera|polvo texturizador|beard oil|serum|shampoo|aceite para barba)(?: |$)/.test(normalized);
   if (kind === "PRODUCT" && !barberProduct) return undefined;
   const relevant = rules.filter((rule) => kind === "PRODUCT" ? rule.category === "Productos" : rule.category !== "Productos");
   const exact = relevant.find((rule) => normalizePointName(rule.name) === normalized);
@@ -45,9 +45,15 @@ export async function getPointsConfiguration() {
     db.pointsServiceRule.findMany({ where: { active: true }, orderBy: { displayOrder: "asc" } }),
     db.pointsReward.findMany({ where: { active: true }, orderBy: [{ pointsCost: "asc" }, { displayOrder: "asc" }] })
   ]);
+  const configuredRules = rules.map((rule) => ({ ...rule, active: true })) as PointServiceRule[];
+  const defaultRules = defaultPointServiceRules.map((rule, index) => ({ id: `default-${rule.slug}`, ...rule, active: true, displayOrder: index })) as PointServiceRule[];
+  const configuredNames = new Set(configuredRules.map((rule) => normalizePointName(rule.name)));
+  const mergedRules = configuredRules.length
+    ? [...configuredRules, ...defaultRules.filter((rule) => !configuredNames.has(normalizePointName(rule.name)))]
+    : defaultRules;
   return {
     settings: settings ?? { id: "main", ...defaultPointsSettings },
-    rules: (rules.length ? rules : defaultPointServiceRules.map((rule, index) => ({ id: `default-${rule.slug}`, ...rule, active: true, displayOrder: index }))) as PointServiceRule[],
+    rules: mergedRules,
     rewards: (rewards.length ? rewards : defaultPointRewards.map((reward, index) => ({ id: `default-reward-${index}`, ...reward, description: reward.description ?? null, active: true, displayOrder: index }))) as PointReward[],
     bonuses: []
   };
