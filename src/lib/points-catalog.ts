@@ -12,7 +12,12 @@ export const defaultPointServiceRules = [
   { slug: "global-premium", name: "Global premium", category: "Color", priceMinor: 9_000_000, points: 90, displayOrder: 7 },
   { slug: "alisado-corte", name: "Alisado + corte", category: "Combos", priceMinor: 4_000_000, points: 40, displayOrder: 8 },
   { slug: "cera", name: "Cera", category: "Productos", priceMinor: 2_100_000, points: 21, displayOrder: 9 },
-  { slug: "polvo-texturizador", name: "Polvo texturizador", category: "Productos", priceMinor: 1_200_000, points: 12, displayOrder: 10 }
+  { slug: "cera-hairssime-final-fx", name: "Cera Hairssime Final FX", category: "Productos", priceMinor: 2_100_000, points: 21, displayOrder: 10 },
+  { slug: "cera-the-hunter", name: "Cera The Hunter", category: "Productos", priceMinor: 2_200_000, points: 22, displayOrder: 11 },
+  { slug: "polvo-texturizador-vousy", name: "Polvo texturizador Vousy", category: "Productos", priceMinor: 1_200_000, points: 12, displayOrder: 12 },
+  { slug: "shampoo-matizador-novalook", name: "Shampoo matizador Novalook", category: "Productos", priceMinor: 850_000, points: 9, displayOrder: 13 },
+  { slug: "shampoo-vousy-cabello-barba", name: "Shampoo Vousy cabello y barba", category: "Productos", priceMinor: 1_200_000, points: 12, displayOrder: 14 },
+  { slug: "aceite-barba-melon", name: "Aceite para barba Melon Beard Oil", category: "Productos", priceMinor: 800_000, points: 8, displayOrder: 15 }
 ] as const;
 
 export const defaultPointRewards = [
