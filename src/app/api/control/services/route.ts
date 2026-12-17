@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { syncServiceHistoryPoints } from "@/lib/points";
+import { findPointRuleForService, getPointsConfiguration, syncServiceHistoryPoints } from "@/lib/points";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,41 @@ function unauthorized(request: Request) {
   const secret = process.env.KAIROS_CLUB_SYNC_SECRET;
   const authorization = request.headers.get("authorization") ?? "";
   return typeof secret !== "string" || secret.length < 32 || !authorization.startsWith("Bearer ") || authorization.slice(7) !== secret;
+}
+
+type PointMatch = {
+  kind: "SERVICE" | "PRODUCT";
+  name: string;
+  ruleId: string | null;
+  slug: string | null;
+  points: number;
+};
+
+export async function GET(request: Request) {
+  if (unauthorized(request)) return Response.json({ error: "No autorizado" }, { status: 401 });
+  const params = new URL(request.url).searchParams;
+  const services = params.getAll("service").map((name) => name.trim()).filter(Boolean).slice(0, 100);
+  const products = params.getAll("product").map((name) => name.trim()).filter(Boolean).slice(0, 100);
+  if ([...services, ...products].some((name) => name.length > 160)) {
+    return Response.json({ error: "Nombre inválido" }, { status: 400 });
+  }
+
+  const config = await getPointsConfiguration();
+  const matches: PointMatch[] = [
+    ...services.map((name) => {
+      const rule = findPointRuleForService(name, config.rules, "SERVICE");
+      return { kind: "SERVICE" as const, name, ruleId: rule?.id ?? null, slug: rule?.slug ?? null, points: rule?.points ?? 0 };
+    }),
+    ...products.map((name) => {
+      const rule = findPointRuleForService(name, config.rules, "PRODUCT");
+      return { kind: "PRODUCT" as const, name, ruleId: rule?.id ?? null, slug: rule?.slug ?? null, points: rule?.points ?? 0 };
+    }),
+  ];
+
+  return Response.json(
+    { matches, updatedAt: new Date().toISOString() },
+    { headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } },
+  );
 }
 
 export async function POST(request: Request) {
