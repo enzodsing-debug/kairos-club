@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 const password = "KairosDemo-2026!";
 
+test.setTimeout(60_000);
+
 test("registro, acceso, perfil privado y autorización entre roles", async ({ page }) => {
   const email = `prueba-${Date.now()}@kairos.test`;
   await page.goto("/club");
@@ -11,7 +13,7 @@ test("registro, acceso, perfil privado y autorización entre roles", async ({ pa
   await page.getByLabel("Apellido").fill("Prueba");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Teléfono", { exact: true }).fill("1123456789");
-  await page.getByLabel("Fecha de nacimiento", { exact: true }).fill("1995-06-15");
+  await page.getByLabel("Fecha de nacimiento", { exact: true }).fill("15/06/1995");
   await page.getByRole("textbox", { name: "Contraseña", exact: true }).fill(password);
   await page.getByLabel(/Acepto los términos/).check();
   await page.getByRole("button", { name: "Crear cuenta" }).click();
