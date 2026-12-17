@@ -3,6 +3,7 @@
 - El endpoint autenticado que ya recibe las ventas de Kairos Caja también expone, por GET, los puntos vigentes para los nombres de servicios y productos consultados.
 - La resolución usa exactamente las mismas reglas y alias que acreditan los puntos en Kairos Club. Un producto o servicio sin regla activa devuelve 0 puntos, sin inventar valores en Caja.
 - La respuesta no se cachea; de este modo los cambios administrativos de puntos quedan disponibles para Caja sin mantener un catálogo duplicado.
+- Verificación: lint, TypeScript, pruebas unitarias, compilación y la prueba adaptable vigente. Los dos recorridos E2E antiguos de registro y catálogo siguen aislados porque esperan pantallas anteriores; no cubren esta API.
 
 ## Puntos y ranking vinculados a ventas de Caja (9 de diciembre de 2026)
 
