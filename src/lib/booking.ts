@@ -50,7 +50,7 @@ export function bookingExpiresAt(now = new Date()) {
 
 export function openingWindow(date: string): [number, number] | null {
   if (!bookingDates().includes(date)) return null;
-  return [420, 600];
+  return [420, 1_320];
 }
 
 export function formatMinutes(minutes: number) {
