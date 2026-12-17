@@ -16,11 +16,10 @@ export function ScrollReveal({ children, className = "", delay = 0, glitch = fal
     const node = nodeRef.current;
     if (!node) return;
 
-    let observer: IntersectionObserver | undefined;
-    const reveal = () => {
+    const reveal = (activeObserver?: IntersectionObserver) => {
       node.classList.remove("scroll-reveal--pending");
       node.classList.add("scroll-reveal--visible");
-      observer?.disconnect();
+      activeObserver?.disconnect();
     };
 
     node.classList.add("scroll-reveal--pending");
@@ -30,17 +29,17 @@ export function ScrollReveal({ children, className = "", delay = 0, glitch = fal
       return;
     }
 
-    const fallback = window.setTimeout(reveal, 1400);
-    observer = new IntersectionObserver(([entry]) => {
+    const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       window.clearTimeout(fallback);
-      reveal();
+      reveal(observer);
     }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    const fallback = window.setTimeout(() => reveal(observer), 1400);
 
     observer.observe(node);
     return () => {
       window.clearTimeout(fallback);
-      observer?.disconnect();
+      observer.disconnect();
     };
   }, []);
 
