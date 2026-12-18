@@ -8,6 +8,9 @@ const allDayBarberControlIds = new Set([
   "bar_eefedc2b-d9b8-403c-8353-9c08fee06bbd",
   "bar_86b25c3b-2a51-4161-8fb0-dd6e00424013",
   "bar_b96cd556-b0eb-4caa-a846-174ac1994527",
+  "bar-lt-santi-kairos",
+  "bar-p1-santi-kairos",
+  "bar-p2-santi-kairos",
 ]);
 const specialBookingDates: string[] = ["2026-12-24", "2026-12-31"];
 
