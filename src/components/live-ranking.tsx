@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-export function LiveRanking({ intervalMs = 30000 }: { intervalMs?: number }) {
+export function LiveRanking() {
   const router = useRouter();
 
-  useEffect(() => {
-    const interval = window.setInterval(() => router.refresh(), intervalMs);
-    return () => window.clearInterval(interval);
-  }, [intervalMs, router]);
-
-  return <p className="ranking-live" aria-live="polite"><span aria-hidden="true" /> Actualización en vivo · cada 30 segundos</p>;
+  return (
+    <div className="ranking-live" aria-live="polite">
+      <span aria-hidden="true" />
+      <span>Actualización manual</span>
+      <button className="button outline" type="button" onClick={() => router.refresh()}>
+        Actualizar ranking
+      </button>
+    </div>
+  );
 }
