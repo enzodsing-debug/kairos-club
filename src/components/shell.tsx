@@ -29,7 +29,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     <header className="header"><div className="container header-inner">
       <Wordmark />
       <nav className="desktop-nav" aria-label="Navegación principal">
-        {links.slice(1, -1).map((link) => <Link href={link.href} key={link.href}>{link.title}</Link>)}
+        {links.slice(1, -1).map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={24} aria-hidden /><span>{title}</span></Link>)}
       </nav>
       <Link className="button outline account-link" href="/club"><UserRound size={16} aria-hidden /><span className="account-link-copy"><span>{accountTitle}</span>{user && <small>{points?.balance ?? 0} pts</small>}</span></Link>
     </div></header>
