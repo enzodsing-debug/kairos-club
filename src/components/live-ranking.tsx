@@ -8,7 +8,7 @@ export function LiveRanking() {
   return (
     <div className="ranking-live" aria-live="polite">
       <span aria-hidden="true" />
-      <span>Actualización manual</span>
+      Actualización manual
       <button className="button outline" type="button" onClick={() => router.refresh()}>
         Actualizar ranking
       </button>
