@@ -19,12 +19,17 @@ export default async function Barbers() {
   ).values()).sort((a, b) => a.displayOrder - b.displayOrder);
 
   const regularBarbers = barbers.filter((barber) => !isFeaturedBarber(barber));
+  const branchOrder = ["kairos los troncos", "kairos pacheco 1", "kairos pacheco 2"];
+  const branchRank = (name: string) => {
+    const index = branchOrder.indexOf(name.trim().toLowerCase());
+    return index === -1 ? branchOrder.length : index;
+  };
   const branchGroups = regularBarbers.reduce<{ id: string; name: string; displayOrder: number; barbers: typeof regularBarbers }[]>((groups, barber) => {
     const current = groups.find((group) => group.id === barber.branch.id);
     if (current) current.barbers.push(barber);
     else groups.push({ id: barber.branch.id, name: barber.branch.name, displayOrder: barber.branch.displayOrder, barbers: [barber] });
     return groups;
-  }, []).sort((a, b) => a.displayOrder - b.displayOrder);
+  }, []).sort((a, b) => branchRank(a.name) - branchRank(b.name) || a.displayOrder - b.displayOrder);
 
   const renderBarber = (barber: (typeof barbers)[number], index: number, featured = false) => {
     const name = displayBarberName(barber);
