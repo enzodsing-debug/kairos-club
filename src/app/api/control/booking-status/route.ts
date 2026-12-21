@@ -92,6 +92,17 @@ export async function POST(request: Request) {
 
   try {
   await db.$transaction(async (tx) => {
+    if (status === "CONFIRMED") {
+      // Match the booking creation flow: expired payment holds release the slot.
+      await tx.booking.updateMany({
+        where: {
+          id: { not: booking.id }, barberId: booking.barberId,
+          localDate: booking.localDate, startMinutes: booking.startMinutes,
+          status: "PENDING_PAYMENT", expiresAt: { lte: new Date() }
+        },
+        data: { status: "EXPIRED", syncState: "PENDING", syncedAt: null }
+      });
+    }
     if (booking.status !== status) {
       const changed = await tx.booking.updateMany({
         where: { id: booking.id, status: booking.status },
@@ -153,7 +164,7 @@ export async function POST(request: Request) {
           status: { in: ["PENDING_PAYMENT", "CONFIRMED"] } },
         select: { id: true, status: true, expiresAt: true }
       });
-      return Response.json({ error: `El horario ya está ocupado por otra reserva (${conflict?.id ?? "desconocida"} · ${conflict?.status ?? "desconocido"})`, conflict }, { status: 409 });
+      return Response.json({ error: `El horario ya está ocupado por otra reserva (${conflict?.id ?? "desconocida"} · ${conflict?.status ?? "desconocido"} · vence ${conflict?.expiresAt?.toISOString() ?? "sin vencimiento"})`, conflict }, { status: 409 });
     }
     if (error instanceof Error && error.message === "BOOKING_CHANGED") {
       return Response.json({ error: "El turno cambió durante la sincronización" }, { status: 409 });
