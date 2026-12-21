@@ -153,7 +153,7 @@ export async function POST(request: Request) {
           status: { in: ["PENDING_PAYMENT", "CONFIRMED"] } },
         select: { id: true, status: true, expiresAt: true }
       });
-      return Response.json({ error: "El horario ya está ocupado por otra reserva", conflict }, { status: 409 });
+      return Response.json({ error: `El horario ya está ocupado por otra reserva (${conflict?.id ?? "desconocida"} · ${conflict?.status ?? "desconocido"})`, conflict }, { status: 409 });
     }
     if (error instanceof Error && error.message === "BOOKING_CHANGED") {
       return Response.json({ error: "El turno cambió durante la sincronización" }, { status: 409 });
