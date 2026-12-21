@@ -1,5 +1,4 @@
 import { db } from "@/lib/db";
-import { dateAtUtc } from "@/lib/booking";
 import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
@@ -74,69 +73,37 @@ export async function POST(request: Request) {
       : "";
   if (!status) return Response.json({ error: "Actualización inválida" }, { status: 400 });
 
-  let booking = id
+  const booking = id
     ? await db.booking.findUnique({
         where: { id },
         select: { id: true, status: true, userId: true, branchId: true, localDate: true }
       })
     : null;
 
-  // Fallback robusto: si Caja no conserva el ID de Club, se identifica por
-  // sucursal + barbero + fecha + hora, que es la combinación del turno.
-  if (!booking) {
-    const branchRef = String(payload.branchId ?? payload.branch_id ?? payload.booking?.branchId ?? "").trim();
-    const barberRef = String(payload.barberId ?? payload.barber_id ?? payload.booking?.barberId ?? "").trim();
-    const date = String(payload.localDate ?? payload.local_date ?? payload.date ?? "").trim();
-    const minutes = Number(payload.startMinutes ?? payload.start_minutes ?? payload.minutes ?? payload.booking?.startMinutes);
-    const parsedDate = dateAtUtc(date);
-
-    if (branchRef && barberRef && parsedDate && Number.isInteger(minutes)) {
-      const branch = await db.branch.findFirst({
-        where: { OR: [{ id: branchRef }, { controlId: branchRef }] },
-        select: { id: true }
-      });
-      const barber = await db.barber.findFirst({
-        where: { OR: [{ id: barberRef }, { controlId: barberRef }] },
-        select: { id: true }
-      });
-      if (branch && barber) {
-        booking = await db.booking.findFirst({
-          where: {
-            branchId: branch.id,
-            barberId: barber.id,
-            localDate: parsedDate,
-            startMinutes: minutes,
-            status: { in: ["PENDING_PAYMENT", "CONFIRMED"] }
-          },
-          orderBy: { createdAt: "desc" },
-          select: { id: true, status: true, userId: true, branchId: true, localDate: true }
-        });
-      }
-    }
-  }
-
   if (!booking) return Response.json({ error: "Turno no encontrado" }, { status: 404 });
 
-  // Caja puede confirmar un pendiente y también cancelar una confirmación
-  // existente. Los estados finales no se reabren accidentalmente.
-  if (booking.status !== status && !["PENDING_PAYMENT", "CONFIRMED"].includes(booking.status)) {
-    return Response.json({ error: "El turno ya fue resuelto" }, { status: 409 });
+  // Control puede corregir una decisión anterior, incluso tras vencer la
+  // solicitud. El índice único del horario protege contra reservas simultáneas.
+  if (booking.status !== status && !["PENDING_PAYMENT", "CONFIRMED", "CANCELLED", "EXPIRED"].includes(booking.status)) {
+    return Response.json({ error: "Estado de turno inválido" }, { status: 409 });
   }
 
   const bookingDate = booking.localDate.toISOString().slice(0, 10);
-  const needsBookingBonus = status === "CONFIRMED" && specialBookingDates.has(bookingDate);
 
+  try {
   await db.$transaction(async (tx) => {
     if (booking.status !== status) {
-      await tx.booking.update({
-        where: { id: booking.id },
+      const changed = await tx.booking.updateMany({
+        where: { id: booking.id, status: booking.status },
         data: {
           status,
+          expiresAt: null,
           syncState: "SYNCED",
           syncedAt: new Date(),
           cancelledAt: status === "CANCELLED" ? new Date() : null
         }
       });
+      if (changed.count !== 1) throw new Error("BOOKING_CHANGED");
       await tx.auditLog.create({
         data: {
           actorId: null,
@@ -178,6 +145,15 @@ export async function POST(request: Request) {
       await tx.pointsLedger.deleteMany({ where: { id: bookingBonusLedgerId(booking.id) } });
     }
   });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      return Response.json({ error: "El horario ya está ocupado por otra reserva" }, { status: 409 });
+    }
+    if (error instanceof Error && error.message === "BOOKING_CHANGED") {
+      return Response.json({ error: "El turno cambió durante la sincronización" }, { status: 409 });
+    }
+    throw error;
+  }
 
   revalidatePath("/turnos");
   revalidatePath("/turnos/los-troncos");
