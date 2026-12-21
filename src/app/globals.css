@@ -155,7 +155,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .draw-prize-card h2 { font-family: var(--body); font-size: 1rem; line-height: 1.25; }
 .catalog-group { display: grid; gap: .75rem; scroll-margin-top: 1rem; }
 .catalog-group > h2 { color: var(--accent); }
-.featured-barber-grid { display: grid; grid-template-columns: minmax(0, 32rem); }
+.featured-barber-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .featured-barber-group { margin-bottom: .35rem; }
 .catalog-photo { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .5rem; }
 .branches-grid { gap: 1.25rem; }
@@ -184,8 +184,8 @@ h3 { font-size: 1rem; font-weight: 700; }
 .barber-choice { color: var(--paper); text-decoration: none; }
 .barber-choice:hover { border-color: var(--accent); text-decoration: none; }
 .barber-choice .catalog-photo { aspect-ratio: 4 / 5; max-height: 22rem; object-position: center 30%; }
-.barber-choice.featured-barber-choice, .featured-barber-card { position: relative; border-color: var(--accent); background: linear-gradient(145deg, rgba(213,255,64,.18), rgba(23,26,23,.97)); box-shadow: 0 0 0 1px rgba(213,255,64,.22), 0 18px 44px rgba(213,255,64,.1); }
-.barber-choice.featured-barber-choice:hover, .featured-barber-card:hover { border-color: #efff9b; }
+.barber-choice.featured-barber-choice, .featured-barber-card { position: relative; border-color: #d6b45f; background: var(--panel); box-shadow: 0 0 0 1px rgba(214,180,95,.26); }
+.barber-choice.featured-barber-choice:hover, .featured-barber-card:hover { border-color: #f0d88b; }
 .featured-barber-badge { align-self: flex-start; padding: .35rem .7rem; border-radius: 999px; color: var(--ink); background: var(--accent); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .turnos-barbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
 .turnos-barber { display: grid; gap: .35rem; min-width: 0; text-align: center; font-size: .78rem; }
