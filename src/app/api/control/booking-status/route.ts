@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   const booking = id
     ? await db.booking.findUnique({
         where: { id },
-        select: { id: true, status: true, userId: true, branchId: true, localDate: true }
+        select: { id: true, status: true, userId: true, branchId: true, barberId: true, localDate: true, startMinutes: true }
       })
     : null;
 
@@ -147,7 +147,13 @@ export async function POST(request: Request) {
   });
   } catch (error) {
     if ((error as { code?: string }).code === "P2002") {
-      return Response.json({ error: "El horario ya está ocupado por otra reserva" }, { status: 409 });
+      const conflict = await db.booking.findFirst({
+        where: { id: { not: booking.id }, barberId: booking.barberId,
+          localDate: booking.localDate, startMinutes: booking.startMinutes,
+          status: { in: ["PENDING_PAYMENT", "CONFIRMED"] } },
+        select: { id: true, status: true, expiresAt: true }
+      });
+      return Response.json({ error: `El horario ya está ocupado por otra reserva (${conflict?.id ?? "desconocida"} · ${conflict?.status ?? "desconocido"})`, conflict }, { status: 409 });
     }
     if (error instanceof Error && error.message === "BOOKING_CHANGED") {
       return Response.json({ error: "El turno cambió durante la sincronización" }, { status: 409 });
