@@ -50,7 +50,7 @@ export default async function Barbers() {
     </PageHeading></ScrollReveal>
     {barbers.length === 0 && <p className="panel">Los perfiles de los barberos estarán disponibles próximamente.</p>}
     {featuredBarbers.length > 0 && <ScrollReveal className="scroll-reveal-shell" glitch><section className="catalog-group featured-barber-group">
-      <h2>Barbero destacado</h2>
+      <h2>The Boss</h2>
       <div className="featured-barber-grid">{featuredBarbers.map((barber, index) => renderBarber(barber, index, true))}</div>
     </section></ScrollReveal>}
     {branchGroups.map((group, groupIndex) => <ScrollReveal className="scroll-reveal-shell" delay={(groupIndex + 1) * 120} glitch={groupIndex === 0} key={group.id}><section className="catalog-group">
