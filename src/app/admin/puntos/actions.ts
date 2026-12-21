@@ -4,7 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { syncServiceHistoryPoints } from "@/lib/points";
+import { findPointRuleForService, getPointsConfiguration, syncServiceHistoryPoints } from "@/lib/points";
 import { requireAdmin } from "@/lib/session";
 import type { FormState } from "@/lib/forms";
 
@@ -23,7 +23,7 @@ const money = (value: string) => {
 async function finish(action: string, subjectId: string, actorId: string) {
   await db.auditLog.create({ data: { actorId, action, subjectId } });
   for (const path of ["/admin", "/admin/puntos", "/club", "/club/puntos"]) revalidatePath(path);
-  return { message: "Cambios guardados.", ok: true } satisfies FormState;
+  return { message: action === "points.manual_adjustment_saved" ? "Corrección de puntos guardada y auditada." : "Cambios guardados.", ok: true } satisfies FormState;
 }
 
 async function fail(message: string) { return { message } satisfies FormState; }
@@ -78,8 +78,37 @@ export async function savePointCampaign(_: FormState, __: FormData) {
   return fail("Las campañas están desactivadas: los puntos solo provienen de servicios o productos confirmados en Kairos Caja.");
 }
 
-export async function adjustPoints(_: FormState, __: FormData) {
-  return fail("Los puntos solo se generan por servicios o productos confirmados en Kairos Caja.");
+export async function adjustPoints(_: FormState, form: FormData) {
+  const admin = await requireAdmin();
+  const email = text(form.get("email")).toLowerCase();
+  const serviceName = text(form.get("serviceName"));
+  const performedAtValue = text(form.get("performedAt"));
+  const points = whole(text(form.get("points")), 1, 999999);
+  const note = text(form.get("note"));
+  if (!email || !serviceName || !performedAtValue || points === null || !note) {
+    return fail("Completá email, servicio, fecha, puntos y motivo.");
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(performedAtValue)) return fail("La fecha debe tener formato AAAA-MM-DD.");
+  const performedAt = new Date(`${performedAtValue}T00:00:00.000Z`);
+  if (Number.isNaN(performedAt.getTime())) return fail("La fecha no es válida.");
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true } });
+  if (!user) return fail("No encontramos un socio con ese email.");
+  const config = await getPointsConfiguration();
+  const rule = findPointRuleForService(serviceName, config.rules, "SERVICE");
+  const expiresAt = new Date(performedAt);
+  expiresAt.setUTCMonth(expiresAt.getUTCMonth() + config.settings.validityMonths);
+  const row = await db.pointsLedger.create({
+    data: {
+      userId: user.id,
+      serviceRuleId: rule && !rule.id.startsWith("default-") ? rule.id : null,
+      kind: "MANUAL_ADJUSTMENT",
+      pointsDelta: points,
+      amountMinor: rule?.priceMinor ?? null,
+      note: `Corrección histórica · ${serviceName} · servicio realizado el ${performedAtValue} · ${note}`,
+      expiresAt
+    }
+  });
+  return finish("points.manual_adjustment_saved", row.id, admin.id);
 }
 
 export async function reconcileAllPoints(_: FormState, __: FormData) {
