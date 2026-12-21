@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       : "";
   if (!status) return Response.json({ error: "Actualización inválida" }, { status: 400 });
 
-  let booking = id
+  const booking = id
     ? await db.booking.findUnique({
         where: { id },
         select: { id: true, status: true, userId: true, branchId: true, localDate: true }
