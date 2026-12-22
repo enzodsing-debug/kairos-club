@@ -3,6 +3,7 @@ import { login, loginAdmin } from "@/app/account-actions";
 import { ActionForm, Field, PasswordField } from "@/components/forms";
 import { PageHeading } from "@/components/shell";
 import { mailConfig } from "@/lib/mail";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 
 export function SignIn({ admin = false, notice }: { admin?: boolean; notice?: string }) {
   return <section className="container page narrow">
@@ -12,6 +13,7 @@ export function SignIn({ admin = false, notice }: { admin?: boolean; notice?: st
       <Field label="Email" name="email" type="email" autoComplete="username" required maxLength={254} />
       <PasswordField label="Contraseña" name="password" autoComplete="current-password" required maxLength={128} />
     </ActionForm>
+    {!admin && <GoogleAuthButton mode="login" />}
     {mailConfig() && <p><Link href="/recuperar">Olvidé mi contraseña</Link></p>}
     {admin
       ? <>

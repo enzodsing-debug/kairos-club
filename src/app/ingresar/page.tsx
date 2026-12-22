@@ -2,8 +2,13 @@ import { SignIn } from "@/components/sign-in";
 export const dynamic = "force-dynamic";
 
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const { alta, cambio, verificado } = await searchParams;
+  const { alta, cambio, verificado, google } = await searchParams;
   const notice = alta === "1" ? "Ingresá con tu email y contraseña. Si configuramos verificación, vas a recibir un enlace." :
-    cambio === "1" ? "Se actualizó tu contraseña. Ya podés ingresar." : verificado === "1" ? "Tu email quedó verificado." : undefined;
+    cambio === "1" ? "Se actualizó tu contraseña. Ya podés ingresar." : verificado === "1" ? "Tu email quedó verificado." :
+    google === "no-configurado" ? "El acceso con Google todavía no está configurado." :
+    google === "cancelado" ? "Cancelaste el acceso con Google." :
+    google === "no-encontrada" ? "No encontramos una cuenta vinculada. Registrate primero con Google." :
+    google === "admin" ? "El acceso administrativo se realiza con email y contraseña." :
+    google ? "No pudimos completar el acceso con Google. Intentá nuevamente." : undefined;
   return <SignIn notice={notice} />;
 }

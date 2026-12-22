@@ -4,6 +4,7 @@ import { ActionForm, Check, Field, PasswordField } from "@/components/forms";
 import { ProfileFields } from "@/components/profile-fields";
 import { PageHeading } from "@/components/shell";
 import { legalEdition } from "@/lib/legal";
+import { GoogleAuthButton } from "@/components/google-auth-button";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +21,7 @@ export default async function Register() {
       <Check name="legal" value={legal.version} required>Acepto los términos y el aviso de privacidad.</Check>
       <Check name="marketing">Quiero recibir novedades y promociones (opcional).</Check>
     </ActionForm> : <p className="panel">El registro todavía no está habilitado.</p>}
+    <GoogleAuthButton mode="signup" />
     <p>¿Ya tenés cuenta? <Link href="/ingresar">Ingresá</Link></p>
   </section>;
 }

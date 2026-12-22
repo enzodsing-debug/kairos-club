@@ -20,14 +20,13 @@ export async function currentUser() {
   return session && session.expiresAt > new Date() && session.user.active ? session.user : null;
 }
 
-export async function startSession(userId: string, passwordHash: string) {
+export async function startSession(userId: string, passwordHash?: string) {
   const token = newToken();
   const expiresAt = new Date(Date.now() + duration);
   const created = await db.$transaction(async (tx) => {
-    const users = await tx.$queryRaw<{ id: string }[]>`
-      SELECT "id" FROM "User"
-      WHERE "id" = ${userId} AND "passwordHash" = ${passwordHash} AND "active" FOR UPDATE
-    `;
+    const users = passwordHash
+      ? await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "User" WHERE "id" = ${userId} AND "passwordHash" = ${passwordHash} AND "active" FOR UPDATE`
+      : await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "User" WHERE "id" = ${userId} AND "active" FOR UPDATE`;
     if (users.length === 0) return false;
     await tx.session.create({ data: { tokenHash: digest(token), userId, expiresAt } });
     return true;
