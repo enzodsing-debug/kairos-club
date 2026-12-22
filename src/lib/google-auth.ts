@@ -1,5 +1,3 @@
-"use server";
-
 import { cookies } from "next/headers";
 import { timingSafeEqual } from "node:crypto";
 import { newToken } from "@/lib/credentials";
