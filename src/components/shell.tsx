@@ -38,11 +38,15 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <div className="footer-brand"><p>Kairos Barbería · Buenos Aires</p>{user?.role === "ADMIN" && <Link className="footer-admin-link" href="/admin">Cuenta administrativa</Link>}</div>
       <Link href="/instalar">Instalá la app</Link>
     </div></footer>
-    <nav className="mobile-nav" aria-label="Navegación principal">
-      <div className="mobile-nav-inner">
-        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden />{href === "/club" ? "Mi cuenta" : title}</Link>)}
-      </div>
-    </nav>
+    <details className="mobile-menu">
+      <summary className="mobile-menu-toggle" aria-label="Abrir menú" title="Abrir menú">
+        <span aria-hidden /><span aria-hidden /><span aria-hidden />
+      </summary>
+      <nav className="mobile-menu-panel" aria-label="Menú móvil">
+        <p className="mobile-menu-heading">Menú</p>
+        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden /><span>{href === "/club" ? "Mi cuenta" : title}</span></Link>)}
+      </nav>
+    </details>
   </>;
 }
 
