@@ -175,7 +175,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .catalog-group { display: grid; gap: .75rem; scroll-margin-top: 1rem; }
 .catalog-group > h2 { color: var(--accent); }
 .featured-barber-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.featured-barber-group { margin-bottom: .35rem; }
+.featured-barber-group { margin-bottom: .35rem; }\n.featured-barber-card .catalog-photo { aspect-ratio: 1; object-fit: cover; }
 .catalog-photo { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .5rem; }
 .branches-grid { gap: 1.25rem; }
 .branch-card { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
@@ -346,11 +346,11 @@ h3 { font-size: 1rem; font-weight: 700; }
   .hero-copy { padding-inline: 1.75rem; }
 }
 @media (max-width: 750px) {
-  body { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: env(safe-area-inset-bottom); }
   .container { width: calc(100% - 2rem); }
   .header-inner { min-height: 58px; gap: .5rem; }
   .desktop-nav { display: none; }
-  .mobile-menu { display: block; }
+  .mobile-menu { display: block; }\n  .featured-barber-grid { grid-template-columns: minmax(0, 1fr); }
   .account-link {
     display: inline-flex;
     min-width: 0;
