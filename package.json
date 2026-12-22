@@ -36,7 +36,8 @@
     "@prisma/config": {
       "effect": "3.22.5"
     },
-    "@babel/code-frame": "7.27.1"
+    "@babel/code-frame": "7.27.1",
+    "deepmerge-ts": "^8.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",
