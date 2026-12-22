@@ -48,6 +48,18 @@ h3 { font-size: 1rem; font-weight: 700; }
   .wordmark { width: 58px; height: 48px; border-radius: 0; }
 }
 .mobile-nav { display: none; }
+.mobile-menu { display: none; position: relative; }
+.mobile-menu-toggle { list-style: none; width: 44px; height: 42px; padding: 0; border: 1px solid #454c43; border-radius: 999px; display: grid; place-content: center; gap: 4px; cursor: pointer; background: rgba(255,255,255,.02); }
+.mobile-menu-toggle::-webkit-details-marker { display: none; }
+.mobile-menu-toggle span { display: block; width: 20px; height: 2px; border-radius: 999px; background: var(--paper); transition: opacity .2s ease, transform .2s ease; }
+.mobile-menu[open] .mobile-menu-toggle { border-color: var(--accent); }
+.mobile-menu[open] .mobile-menu-toggle span:nth-child(2) { opacity: 0; }
+.mobile-menu-panel { display: none; position: fixed; top: 58px; right: 0; bottom: 0; z-index: 6; width: min(86vw, 340px); padding: 1rem .85rem calc(1.25rem + env(safe-area-inset-bottom)); overflow-y: auto; background: #181612; border-left: 1px solid var(--border); box-shadow: -16px 0 40px rgba(0,0,0,.35); }
+.mobile-menu[open] .mobile-menu-panel { display: grid; align-content: start; gap: .35rem; }
+.mobile-menu-heading { padding: .35rem .7rem .65rem; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.mobile-menu-panel a { min-height: 50px; padding: .7rem; display: flex; align-items: center; gap: .75rem; color: var(--paper); border: 1px solid transparent; border-radius: .85rem; text-decoration: none; font-size: .98rem; }
+.mobile-menu-panel a svg { color: var(--accent); flex: 0 0 auto; }
+.mobile-menu-panel a:hover, .mobile-menu-panel a:focus-visible { border-color: var(--border); background: rgba(255,255,255,.04); text-decoration: none; }
 .account-link { min-width: 8.5rem; justify-content: flex-start; }
 .account-link-copy { display: grid; gap: .08rem; line-height: 1.05; text-align: left; }
 .account-link-copy small { color: var(--accent); font-size: .7rem; font-weight: 700; }
@@ -336,8 +348,9 @@ h3 { font-size: 1rem; font-weight: 700; }
 @media (max-width: 750px) {
   body { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
   .container { width: calc(100% - 2rem); }
-  .header-inner { min-height: 58px; }
+  .header-inner { min-height: 58px; gap: .5rem; }
   .desktop-nav { display: none; }
+  .mobile-menu { display: block; }
   .account-link {
     display: inline-flex;
     min-width: 0;
