@@ -2,16 +2,17 @@
 import { PageHeading } from "@/components/shell";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
-import { displayBarberName, isFeaturedBarber } from "@/lib/barbers";
+import { displayBarberName, isBarberVisibleAtBranch, isFeaturedBarber } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
 export default async function Barbers() {
-  const barbers = await db.barber.findMany({
+  const allBarbers = await db.barber.findMany({
     where: { active: true, branch: { active: true } },
     include: { branch: { select: { id: true, name: true, displayOrder: true } } },
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }]
   });
+  const barbers = allBarbers.filter((barber) => isBarberVisibleAtBranch(barber, barber.branch.slug));
   const featuredBarbers = Array.from(new Map(
     barbers
       .filter(isFeaturedBarber)
