@@ -337,7 +337,19 @@ h3 { font-size: 1rem; font-weight: 700; }
   body { padding-bottom: calc(65px + env(safe-area-inset-bottom)); }
   .container { width: calc(100% - 2rem); }
   .header-inner { min-height: 58px; }
-  .desktop-nav, .account-link { display: none; }
+  .desktop-nav { display: none; }
+  .account-link {
+    display: inline-flex;
+    min-width: 0;
+    min-height: 42px;
+    max-width: 9.25rem;
+    padding: .4rem .65rem;
+    gap: .4rem;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .account-link-copy { font-size: .76rem; }
+  .account-link-copy small { font-size: .62rem; }
   .mobile-nav { position: fixed; inset: auto 0 0; z-index: 5; display: block; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); background: #181612; padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom)); }
   .mobile-nav::-webkit-scrollbar { display: none; }
   .mobile-nav-inner { display: flex; justify-content: center; width: max-content; min-width: 100%; }
