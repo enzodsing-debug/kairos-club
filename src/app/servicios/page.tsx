@@ -21,7 +21,7 @@ export default async function Services() {
           <Scissors size={20} className="accent" aria-hidden /><div>
             <h3>Corte Santi Kairos</h3>
             <p className="service-price-fixed">$30.000</p>
-            <p className="service-points"><span>20 puntos por servicio</span><span>Acumulás 20 pts</span></p>
+            <p className="service-points"><span>20 puntos por servicio</span></p>
           </div><ArrowUpRight size={17} className="card-arrow" aria-hidden />
         </article>}
         {category.services.map((service, serviceIndex) => <ScrollReveal className="scroll-reveal-shell" delay={serviceIndex * 110} key={service.id}><Link href={`/servicios/${service.slug}`} className="action-card">
@@ -35,7 +35,7 @@ export default async function Services() {
               const rule = findPointRuleForService(service.name, points.rules);
               return <>
                 <p className="service-price-fixed">{priceLabel}</p>
-                {rule && <p className="service-points"><span>{rule.points} puntos por servicio</span><span>Acumulás {rule.points} pts</span></p>}
+                {rule && <p className="service-points"><span>{rule.points} puntos por servicio</span></p>}
               </>;
             })()}
           </div><ArrowUpRight size={17} className="card-arrow" aria-hidden />
