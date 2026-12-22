@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function Barbers() {
   const allBarbers = await db.barber.findMany({
     where: { active: true, branch: { active: true } },
-    include: { branch: { select: { id: true, name: true, displayOrder: true } } },
+    include: { branch: { select: { id: true, name: true, slug: true, displayOrder: true } } },
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }]
   });
   const barbers = allBarbers.filter((barber) => isBarberVisibleAtBranch(barber, barber.branch.slug));
