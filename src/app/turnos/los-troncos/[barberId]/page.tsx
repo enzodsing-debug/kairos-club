@@ -6,7 +6,7 @@ import { availableSlots, bookingDates, bookingEnabled, bookingEndMinutesForBarbe
 import { reserve } from "@/app/turnos/actions";
 import { findPointRuleForService, getPointsConfiguration } from "@/lib/points";
 import { effectiveServicePriceMinor, formatArsMinor } from "@/lib/service-catalog";
-import { effectiveBarberServicePriceMinor } from "@/lib/barbers";
+import { effectiveBarberServicePriceMinor, isBarberVisibleAtBranch } from "@/lib/barbers";
 import { BookingRealtimeRefresh } from "@/components/booking-realtime-refresh";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +24,15 @@ export default async function Calendar({ params, searchParams }: { params: Promi
   if (!bookingEnabled) return <section className="container page"><Link className="back-link" href="/turnos">← Volver a sucursales</Link><PageHeading kicker="Reservas" title="Próximamente"><p>La agenda online está temporalmente pausada.</p></PageHeading></section>;
 
   const branchSlug = ["los-troncos", "pacheco-1", "pacheco-2"].includes(query.branch ?? "") ? query.branch! : "los-troncos";
-  const branch = await db.branch.findUnique({
+  const branchData = await db.branch.findUnique({
     where: { slug: branchSlug, active: true },
     include: { barbers: { where: { active: true }, orderBy: { displayOrder: "asc" } } }
   });
-  if (!branch) notFound();
+  if (!branchData) notFound();
+  const branch = {
+    ...branchData,
+    barbers: branchData.barbers.filter((item) => isBarberVisibleAtBranch(item, branchData.slug))
+  };
 
   const anyBarber = barberId === "cualquiera";
   const barber = anyBarber ? null : branch.barbers.find((item) => item.id === barberId);
