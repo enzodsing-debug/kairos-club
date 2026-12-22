@@ -12,7 +12,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Kairos Club", statusBarStyle: "black" }
 };
 
-export const viewport: Viewport = { themeColor: "#11110f", viewportFit: "cover" };
+export const viewport: Viewport = {
+  themeColor: "#11110f",
+  viewportFit: "cover",
+  userScalable: false,
+  minimumScale: 1,
+  maximumScale: 1
+};
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="es-AR"><body><Shell>

@@ -14,6 +14,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { min-height: 100%; scroll-behavior: smooth; }
+@media (max-width: 750px) and (pointer: coarse) { html { touch-action: pan-x pan-y; } }
 body { margin: 0; overflow-x: hidden; background: radial-gradient(circle at 50% -10%, #1f291a 0, var(--bg) 34rem); color: var(--paper); font: 1rem/1.55 var(--body); }
 main { min-height: calc(100svh - 165px); }
 a { color: var(--accent); text-underline-offset: .25em; }
