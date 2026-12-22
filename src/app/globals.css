@@ -53,6 +53,12 @@ h3 { font-size: 1rem; font-weight: 700; }
 .button { min-height: 46px; padding: .7rem 1.1rem; border: 1px solid transparent; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: .65rem; font-weight: 700; text-decoration: none; white-space: normal; transition: transform .2s ease, background .2s ease, border-color .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button:hover { text-decoration: none; }
+.google-auth-block { display: grid; gap: .7rem; margin-top: 1rem; }
+.auth-divider { display: flex; align-items: center; gap: .7rem; color: var(--muted); font-size: .82rem; }
+.auth-divider::before, .auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--border); }
+.google-auth-button { width: 100%; }
+.google-mark { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; color: #4285f4; background: var(--paper); font-weight: 800; font-family: Arial, sans-serif; }
+.google-auth-note { font-size: .78rem; text-align: center; }
 .primary { background: var(--accent); color: var(--ink); box-shadow: 0 10px 30px rgba(213,255,64,.12); }
 .primary:hover { background: #e0ff70; }
 .outline { color: var(--paper); border-color: #454c43; background: rgba(255,255,255,.02); }
