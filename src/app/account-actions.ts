@@ -59,12 +59,12 @@ async function signIn(form: FormData, admin: boolean): Promise<FormState> {
   if (!email.success || !password.success) return { message: "Email o contraseña incorrectos." };
   if (!await allowAttempt(admin ? "admin-login" : "login", email.data, 8)) return limited;
   const user = await db.user.findUnique({ where: { email: email.data } });
-  const valid = await verifyPassword(password.data, user?.passwordHash);
+  const valid = await verifyPassword(password.data, user?.passwordHash ?? undefined);
   if (!valid || !user?.active || (admin ? user.role !== "ADMIN" : user.role !== "CUSTOMER")) {
     return { message: "Email o contraseña incorrectos." };
   }
   await endSession();
-  if (!await startSession(user.id, user.passwordHash)) return { message: "Email o contraseña incorrectos." };
+  if (!await startSession(user.id, user.passwordHash ?? undefined)) return { message: "Email o contraseña incorrectos." };
   if (!admin && user.memberSyncState !== "SYNCED") await syncMember(user.id);
   redirect(admin ? "/admin" : "/club");
 }
