@@ -4,7 +4,7 @@ import { PageHeading } from "@/components/shell";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { db } from "@/lib/db";
 import { bookingEnabled } from "@/lib/booking";
-import { isFeaturedBarber } from "@/lib/barbers";
+import { isBarberVisibleAtBranch, isFeaturedBarber } from "@/lib/barbers";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +13,13 @@ export default async function LosTroncos({ searchParams }: { searchParams: Promi
   if (!bookingEnabled) return <section className="container page"><Link className="back-link" href="/turnos">← Volver a sucursales</Link><PageHeading kicker="Reservas" title="Próximamente"><p>La agenda online está temporalmente pausada.</p></PageHeading></section>;
 
   const branchSlug = ["los-troncos", "pacheco-1", "pacheco-2"].includes(query.branch ?? "") ? query.branch! : "los-troncos";
-  const branch = await db.branch.findUnique({
+  const branchData = await db.branch.findUnique({
     where: { slug: branchSlug, active: true },
     include: { barbers: { where: { active: true }, orderBy: { displayOrder: "asc" } } }
   });
+  const branch = branchData
+    ? { ...branchData, barbers: branchData.barbers.filter((barber) => isBarberVisibleAtBranch(barber, branchData.slug)) }
+    : null;
 
   return <section className="container page">
     <Link className="back-link" href="/turnos">← Volver a sucursales</Link>
