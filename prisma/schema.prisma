@@ -20,7 +20,8 @@ enum TokenPurpose {
 model User {
   id              String         @id @default(cuid())
   email           String         @unique
-  passwordHash    String
+  passwordHash    String?
+  googleSubject   String?        @unique
   role            Role           @default(CUSTOMER)
   active          Boolean        @default(true)
   demo            Boolean        @default(false)
