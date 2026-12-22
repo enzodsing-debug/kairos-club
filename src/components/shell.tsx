@@ -40,7 +40,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
     </div></footer>
     <nav className="mobile-nav" aria-label="Navegación principal">
       <div className="mobile-nav-inner">
-        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden />{title}</Link>)}
+        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden />{href === "/club" ? "Mi cuenta" : title}</Link>)}
       </div>
     </nav>
   </>;
