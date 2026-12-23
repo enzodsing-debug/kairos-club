@@ -40,14 +40,15 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const services = params.getAll("service").map((name) => name.trim()).filter(Boolean).slice(0, 100);
   const products = params.getAll("product").map((name) => name.trim()).filter(Boolean).slice(0, 100);
-  if ([...services, ...products].some((name) => name.length > 160)) {
+  const barberName = params.get("barberName")?.trim() || null;
+  if ([...services, ...products, barberName ?? ""].some((name) => name.length > 160)) {
     return Response.json({ error: "Nombre inválido" }, { status: 400 });
   }
 
   const config = await getPointsConfiguration();
   const matches: PointMatch[] = [
     ...services.map((name) => {
-      const rule = findPointRuleForService(name, config.rules, "SERVICE");
+      const rule = findPointRuleForService(name, config.rules, "SERVICE", { name: barberName });
       return { kind: "SERVICE" as const, name, ruleId: rule?.id ?? null, slug: rule?.slug ?? null, points: rule?.points ?? 0 };
     }),
     ...products.map((name) => {

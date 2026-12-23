@@ -2,6 +2,7 @@ export const defaultPointsSettings = { pointsPerThousand: 1, validityMonths: 18 
 
 export const defaultPointServiceRules = [
   { slug: "corte", name: "Corte", category: "Servicios", priceMinor: 2_000_000, points: 20, displayOrder: 0 },
+  { slug: "corte-santi-kairos", name: "Corte Santi Kairos", category: "Servicios", priceMinor: 3_000_000, points: 30, displayOrder: 0 },
   { slug: "corte-barba", name: "Corte + barba", category: "Servicios", priceMinor: 2_300_000, points: 23, displayOrder: 1 },
   { slug: "barba", name: "Barba", category: "Servicios", priceMinor: 1_200_000, points: 12, displayOrder: 2 },
   { slug: "corte-jubilado", name: "Corte Jubilado", category: "Servicios", priceMinor: 1_000_000, points: 10, displayOrder: 3 },

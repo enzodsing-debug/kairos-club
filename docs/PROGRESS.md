@@ -73,3 +73,11 @@ El siguiente hito propuesto es Fase 2: perfiles de barberos, disponibilidad y so
 - Cliente Prisma 7.10.1 regenerado; `/barberos` responde con estado vacío correcto.
 - La compilación de administración y perfil se comprobó con rutas protegidas; sus formularios requieren una sesión de prueba para verificar el flujo completo.
 - La comprobación TypeScript sigue pendiente por una lectura anormalmente lenta de dependencias en el entorno local.
+
+## Corte Santi Kairos: 30 puntos
+
+- Se agregó la regla propia de Corte Santi Kairos: $30.000 y 30 puntos por unidad. Servicios y la selección de turnos leen la misma regla.
+- El historial confirmado de Caja reconoce tanto el nombre explícito del servicio como Corte atendido por Santi Kairos; conserva la cantidad, la verificación de origen y la actualización idempotente del movimiento existente. Santi Paiva y los otros servicios conservan sus reglas.
+- La consulta autenticada de puntos de Caja admite `barberName` para consultar Corte con contexto de profesional.
+- Se comprueban las tres sucursales, la distinción entre ambos Santi, los productos y otros servicios.
+- Verificación local: 4 pruebas de puntos aprobadas, TypeScript y lint sin errores. La compilación local está limitada por la firma del binario SWC del entorno; se verifica el despliegue de Vercel y el resultado público.

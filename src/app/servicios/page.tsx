@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Scissors } from "lucide-react";
 import { PageHeading } from "@/components/shell";
@@ -11,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Services() {
   const [categories, points] = await Promise.all([publicCatalog(), getPointsConfiguration()]);
+  const santiRule = findPointRuleForService("Corte Santi Kairos", points.rules);
   return <section className="container page">
     <ScrollReveal glitch><PageHeading kicker="Kairos Barbería" title="Servicios"><p>Conocé todos nuestros servicios con precios fijos y transparentes.</p></PageHeading></ScrollReveal>
     {categories.length === 0 && <p className="panel">Todavía no hay servicios publicados.</p>}
@@ -21,7 +21,7 @@ export default async function Services() {
           <Scissors size={20} className="accent" aria-hidden /><div>
             <h3>Corte Santi Kairos</h3>
             <p className="service-price-fixed">$30.000</p>
-            <p className="service-points"><span>20 puntos por servicio</span></p>
+            {santiRule && <p className="service-points"><span>{santiRule.points} puntos por servicio</span></p>}
           </div><ArrowUpRight size={17} className="card-arrow" aria-hidden />
         </article>}
         {category.services.map((service, serviceIndex) => <ScrollReveal className="scroll-reveal-shell" delay={serviceIndex * 110} key={service.id}><Link href={`/servicios/${service.slug}`} className="action-card">

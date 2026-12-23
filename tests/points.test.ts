@@ -22,3 +22,22 @@ test("cada prestación usa su regla y los consumos ajenos no acreditan puntos", 
   assert.equal(findPointRuleForService("Coca Cola Lata 354ml", rules, "PRODUCT"), undefined);
   assert.equal(findPointRuleForService("Corte", rules, "PRODUCT"), undefined);
 });
+
+test("el corte de Santi Kairos acredita 30 puntos en todas las sucursales", () => {
+  assert.equal(findPointRuleForService("Corte Santi Kairos", rules)?.points, 30);
+  for (const controlId of ["bar-lt-santi-kairos", "bar-p1-santi-kairos", "bar-p2-santi-kairos"]) {
+    assert.equal(findPointRuleForService("Corte", rules, "SERVICE", { controlId })?.points, 30);
+  }
+  const rule = findPointRuleForService("Corte", rules, "SERVICE", { name: "Santi Kairos" });
+  assert.equal(rule?.points, 30);
+  assert.equal(rule?.priceMinor, 3_000_000);
+  assert.equal(rule!.points * 3, 90);
+});
+
+test("la regla especial no alcanza a Santi Paiva, otros servicios ni productos", () => {
+  assert.equal(findPointRuleForService("Corte", rules, "SERVICE", { name: "Santi Paiva" })?.points, 20);
+  assert.equal(findPointRuleForService("Corte", rules, "SERVICE", { name: "Lucas" })?.points, 20);
+  assert.equal(findPointRuleForService("Barba", rules, "SERVICE", { name: "Santi Kairos" })?.points, 12);
+  assert.equal(findPointRuleForService("Corte + Barba", rules, "SERVICE", { name: "Santi Kairos" })?.points, 23);
+  assert.equal(findPointRuleForService("Corte Santi Kairos", rules, "PRODUCT", { name: "Santi Kairos" }), undefined);
+});

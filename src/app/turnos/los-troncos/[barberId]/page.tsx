@@ -124,7 +124,7 @@ export default async function Calendar({ params, searchParams }: { params: Promi
             <div className="grid-three booking-services">
               {items.map((item) => {
                 const total = item.priceMinor;
-                const rule = findPointRuleForService(item.service.name, points.rules);
+                const rule = findPointRuleForService(item.service.name, points.rules, "SERVICE", barber);
                 return <label className="panel booking-service-option" key={item.serviceId}>
                   <input type="radio" name="serviceId" value={item.serviceId} defaultChecked={item.serviceId === selectedService?.serviceId} required />
                   <span><strong>{item.service.name}</strong>

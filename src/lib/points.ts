@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { isFeaturedBarber } from "./barbers";
 import { isExcludedTestLine, wasVerifiedInCaja } from "./verified-caja-history";
 import { defaultPointRewards, defaultPointServiceRules, defaultPointsSettings, normalizePointName, type PointReward, type PointServiceRule } from "./points-catalog";
 
@@ -8,8 +9,11 @@ function addMonths(date: Date, months: number) {
   return result;
 }
 
-export function findPointRuleForService(name: string, rules: PointServiceRule[], kind: "SERVICE" | "PRODUCT" = "SERVICE") {
-  const normalized = normalizePointName(name);
+export function findPointRuleForService(name: string, rules: PointServiceRule[], kind: "SERVICE" | "PRODUCT" = "SERVICE", barber?: { name?: string | null; slug?: string | null; controlId?: string | null } | null) {
+  const serviceName = kind === "SERVICE" && normalizePointName(name) === "corte" && isFeaturedBarber(barber ?? {})
+    ? "Corte Santi Kairos"
+    : name;
+  const normalized = normalizePointName(serviceName);
   const premium = /premium/i.test(name);
   const barberProduct = /^(cera|polvo texturizador|beard oil|serum|shampoo|aceite para barba)(?: |$)/.test(normalized);
   if (kind === "PRODUCT" && !barberProduct) return undefined;
@@ -63,7 +67,7 @@ export async function syncServiceHistoryPoints(userId: string) {
   const config = await getPointsConfiguration();
   const history = await db.serviceHistory.findMany({ where: { userId }, orderBy: { performedAt: "asc" } });
   const eligibleHistory = history.filter((record) =>
-    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && isCajaSourceSaleId(record.sourceSaleId) && !isExcludedTestLine(record) && (record.confirmedByCajaAt !== null || wasVerifiedInCaja(record)) && !!findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")
+    ["SERVICE", "PRODUCT"].includes(record.kind) && record.quantity > 0 && isCajaSourceSaleId(record.sourceSaleId) && !isExcludedTestLine(record) && (record.confirmedByCajaAt !== null || wasVerifiedInCaja(record)) && !!findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT", { name: record.barberName })
   );
   const controlBranchIds = [...new Set(history.map((record) => record.branchId).filter((value): value is string => Boolean(value)))];
   const branches = controlBranchIds.length ? await db.branch.findMany({ where: { OR: [{ id: { in: controlBranchIds } }, { controlId: { in: controlBranchIds } }] }, select: { id: true, controlId: true } }) : [];
@@ -79,7 +83,7 @@ export async function syncServiceHistoryPoints(userId: string) {
     .map((item) => item.id);
   const existingIds = new Set(existing.map((item) => item.sourceServiceHistoryId));
   const updates = eligibleHistory.map((record) => {
-    const rule = findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT")!;
+    const rule = findPointRuleForService(record.serviceName, config.rules, record.kind as "SERVICE" | "PRODUCT", { name: record.barberName })!;
     const data = {
       userId,
       branchId: branchIds.get(record.branchId) ?? null,
