@@ -81,3 +81,11 @@ El siguiente hito propuesto es Fase 2: perfiles de barberos, disponibilidad y so
 - La consulta autenticada de puntos de Caja admite `barberName` para consultar Corte con contexto de profesional.
 - Se comprueban las tres sucursales, la distinción entre ambos Santi, los productos y otros servicios.
 - Verificación local: 4 pruebas de puntos aprobadas, TypeScript y lint sin errores. La compilación local está limitada por la firma del binario SWC del entorno; se verifica el despliegue de Vercel y el resultado público.
+
+## Alta automática con Google (23 de diciembre de 2026)
+
+- Ingreso y registro comparten la resolución de identidad de Google: una persona sin cuenta obtiene un usuario CUSTOMER con nombre, apellido, correo verificado y vínculo de Google, y recibe su sesión al terminar.
+- Se eliminó la condición que rechazaba cuentas nuevas desde el botón Continuar con Google de ingreso. El inicio de OAuth usa un enlace normal, sin precarga del framework.
+- Las cuentas existentes conservan su ID, datos y contraseña. Se verifican estado activo, rol y vínculo previo antes de modificar la cuenta; las altas simultáneas recuperan el mismo usuario. Un perfil faltante se completa para permitir acceso al dashboard.
+- El aviso de creación de cuenta y los enlaces legales se muestran en ambos accesos. Se conservan los controles de OAuth, correo verificado y configuración legal.
+- Verificación: 8 pruebas de alta, reingreso, vinculación, concurrencia, perfiles faltantes y rechazo de cuentas no elegibles aprobadas; TypeScript, lint y compilación de producción con Webpack aprobados. La aceptación personal en Google requiere una cuenta real elegida por su titular.

@@ -7,7 +7,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
     cambio === "1" ? "Se actualizó tu contraseña. Ya podés ingresar." : verificado === "1" ? "Tu email quedó verificado." :
     google === "no-configurado" ? "El acceso con Google todavía no está configurado." :
     google === "cancelado" ? "Cancelaste el acceso con Google." :
-    google === "no-encontrada" ? "No encontramos una cuenta vinculada. Registrate primero con Google." :
+    google === "registro-no-disponible" ? "No pudimos habilitar tu cuenta nueva en este momento. Intentá nuevamente más tarde." :
+    google === "inactiva" ? "Tu cuenta no está habilitada. Comunicate con la barbería." :
     google === "admin" ? "El acceso administrativo se realiza con email y contraseña." :
     google ? "No pudimos completar el acceso con Google. Intentá nuevamente." : undefined;
   return <SignIn notice={notice} />;
