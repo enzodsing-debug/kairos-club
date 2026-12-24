@@ -4,8 +4,9 @@ import { emailSchema } from "@/lib/forms";
 import { legalEdition } from "@/lib/legal";
 import { consumeGoogleState, exchangeGoogleCode, fetchGoogleProfile, googleAuthConfigured } from "@/lib/google-auth";
 import { syncMember } from "@/lib/control-sync";
-import { endSession, startSession } from "@/lib/session";
-import { resolveGoogleCustomer } from "@/lib/google-account";
+import { currentUser, endSession, startSession } from "@/lib/session";
+import { linkGoogleCustomer, resolveGoogleCustomer } from "@/lib/google-account";
+import { googleLinkSessionMatches } from "@/lib/google-auth-state";
 
 export const dynamic = "force-dynamic";
 
@@ -25,14 +26,25 @@ export async function GET(request: Request) {
   const error = url.searchParams.get("error");
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (error) return redirectTo("/ingresar?google=cancelado", request);
-  if (!code || !state) return redirectTo("/ingresar?google=error", request);
-
-  if (!await consumeGoogleState(state)) return redirectTo("/ingresar?google=estado-invalido", request);
+  const context = state ? await consumeGoogleState(state) : null;
+  if (!context) return redirectTo("/ingresar?google=estado-invalido", request);
+  const destination = context.mode === "link" ? "/club/perfil" : "/ingresar";
+  if (context.mode === "link" && !googleLinkSessionMatches(context, await currentUser())) {
+    return redirectTo("/ingresar?google=sesion-vinculacion", request);
+  }
+  if (error) return redirectTo(`${destination}?google=cancelado`, request);
+  if (!code) return redirectTo(`${destination}?google=error`, request);
   const accessToken = await exchangeGoogleCode(code);
   const googleProfile = accessToken ? await fetchGoogleProfile(accessToken) : null;
   const parsedEmail = googleProfile ? emailSchema.safeParse(googleProfile.email.trim()) : null;
-  if (!googleProfile || !parsedEmail?.success) return redirectTo("/ingresar?google=error", request);
+  if (!googleProfile || !parsedEmail?.success) return redirectTo(`${destination}?google=error`, request);
+
+  if (context.mode === "link") {
+    const linkError = await linkGoogleCustomer(context.userId, {
+      subject: googleProfile.sub, email: parsedEmail.data, ...splitName(googleProfile),
+    }, db);
+    return redirectTo(`/club/perfil?google=${linkError ?? "vinculada"}`, request);
+  }
 
   const { user, error: accountError } = await resolveGoogleCustomer({
     subject: googleProfile.sub, email: parsedEmail.data, ...splitName(googleProfile),

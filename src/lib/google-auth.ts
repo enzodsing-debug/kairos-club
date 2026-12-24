@@ -1,12 +1,12 @@
 import { cookies } from "next/headers";
-import { timingSafeEqual } from "node:crypto";
 import { newToken } from "@/lib/credentials";
+import { googleStateCookie, readGoogleState, type GoogleAuthContext, type GoogleAuthMode } from "./google-auth-state";
+
+export type { GoogleAuthMode } from "./google-auth-state";
 
 const tls = process.env.NODE_ENV === "production" && process.env.KAIROS_LOCAL_PREVIEW !== "1";
 const stateCookieName = tls ? "__Host-kairos-google-state" : "kairos-google-state";
 const stateDuration = 10 * 60 * 1000;
-
-export type GoogleAuthMode = "signup" | "login";
 
 type GoogleProfile = {
   sub: string;
@@ -29,10 +29,12 @@ export function googleRedirectUri() {
   return `${publicOrigin()}/api/auth/google/callback`;
 }
 
-export async function beginGoogleAuth(mode: GoogleAuthMode) {
+export async function beginGoogleAuth(mode: GoogleAuthMode, userId?: string) {
+  if (mode === "link" && !userId) throw new Error("La vinculación requiere una sesión de cliente.");
+  const context: GoogleAuthContext = mode === "link" ? { mode, userId: userId! } : { mode };
   const state = newToken();
   const expiresAt = new Date(Date.now() + stateDuration);
-  (await cookies()).set(stateCookieName, `${state}.${mode}`, {
+  (await cookies()).set(stateCookieName, googleStateCookie(state, context), {
     httpOnly: true, sameSite: "lax", secure: tls, path: "/", expires: expiresAt
   });
   const params = new URLSearchParams({
@@ -47,16 +49,11 @@ export async function beginGoogleAuth(mode: GoogleAuthMode) {
   return `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
 }
 
-export async function consumeGoogleState(state: string): Promise<GoogleAuthMode | null> {
+export async function consumeGoogleState(state: string): Promise<GoogleAuthContext | null> {
   const jar = await cookies();
   const raw = jar.get(stateCookieName)?.value;
   jar.delete(stateCookieName);
-  if (!raw) return null;
-  const [saved, mode] = raw.split(".");
-  const left = Buffer.from(saved ?? "");
-  const right = Buffer.from(state);
-  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
-  return mode === "signup" || mode === "login" ? mode : null;
+  return readGoogleState(raw, state);
 }
 
 export async function exchangeGoogleCode(code: string) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolveGoogleCustomer, type GoogleAccountDatabase } from "../src/lib/google-account";
+import { linkGoogleCustomer, resolveGoogleCustomer, type GoogleAccountDatabase } from "../src/lib/google-account";
 
 type Customer = NonNullable<Awaited<ReturnType<typeof resolveGoogleCustomer>>["user"]>;
 const identity = { subject: "google-test-customer", email: "nuevo@kairos.test", firstName: "Cliente", lastName: "Nuevo" };
@@ -22,8 +22,8 @@ function store(initial: Customer[] = [], race = false) {
   const rows = [...initial];
   const calls = { created: 0, updated: 0 };
   const database = { user: {
-    async findUnique({ where }: { where: { googleSubject?: string; email?: string } }) {
-      return rows.find((row) => where.googleSubject ? row.googleSubject === where.googleSubject : row.email === where.email) ?? null;
+    async findUnique({ where }: { where: { id?: string; googleSubject?: string; email?: string } }) {
+      return rows.find((row) => where.id ? row.id === where.id : where.googleSubject ? row.googleSubject === where.googleSubject : row.email === where.email) ?? null;
     },
     async create({ data }: { data: { email: string; googleSubject: string; passwordHash: null; emailVerifiedAt: Date; profile: { create: NonNullable<Customer["profile"]> } } }) {
       calls.created++;
@@ -39,6 +39,15 @@ function store(initial: Customer[] = [], race = false) {
       row.emailVerifiedAt = data.emailVerifiedAt;
       if (data.profile) row.profile = { ...data.profile.create, userId: row.id };
       return row;
+    },
+    async updateMany({ where, data }: { where: { id: string }; data: { googleSubject: string; emailVerifiedAt?: Date } }) {
+      const row = rows.find((item) => item.id === where.id);
+      if (!row || !row.active || row.role !== "CUSTOMER" || row.googleSubject && row.googleSubject !== data.googleSubject) return { count: 0 };
+      if (rows.some((item) => item.id !== row.id && item.googleSubject === data.googleSubject)) throw { code: "P2002" };
+      calls.updated++;
+      row.googleSubject = data.googleSubject;
+      if (data.emailVerifiedAt) row.emailVerifiedAt = data.emailVerifiedAt;
+      return { count: 1 };
     },
   } } as unknown as GoogleAccountDatabase;
   return { database, rows, calls };
@@ -124,4 +133,61 @@ test("repara el perfil faltante para que el usuario pueda abrir Mi club", async 
   assert.equal(result.user?.id, existing.id);
   assert.equal(result.user?.profile?.firstName, identity.firstName);
   assert.equal(data.rows.length, 1);
+});
+
+test("vincular desde el perfil conserva usuario, correo, contraseña y perfil", async () => {
+  const existing = account();
+  const profile = existing.profile;
+  const data = store([existing]);
+  assert.equal(await linkGoogleCustomer(existing.id, identity, data.database), null);
+  assert.equal(data.rows.length, 1);
+  assert.equal(data.calls.created, 0);
+  assert.equal(existing.id, "existing-customer");
+  assert.equal(existing.email, identity.email);
+  assert.equal(existing.passwordHash, "existing-password-hash");
+  assert.equal(existing.profile, profile);
+  assert.equal(existing.googleSubject, identity.subject);
+});
+
+test("puede vincular un Google de otro correo e ingresar después al socio original", async () => {
+  const existing = account();
+  const data = store([existing]);
+  const otherEmail = { ...identity, email: "otra-cuenta@kairos.test" };
+  assert.equal(await linkGoogleCustomer(existing.id, otherEmail, data.database), null);
+  assert.equal(existing.email, identity.email);
+  assert.equal(existing.emailVerifiedAt, null);
+  const login = await resolveGoogleCustomer(otherEmail, legal, data.database);
+  assert.equal(login.user?.id, existing.id);
+  assert.equal(login.user?.emailVerifiedAt, null);
+  assert.equal(data.calls.created, 0);
+});
+
+test("no permite tomar un Google que ya pertenece a otro socio", async () => {
+  const existing = account();
+  const other = account({ id: "another-customer", email: "otro@kairos.test", googleSubject: identity.subject });
+  const data = store([existing, other]);
+  assert.equal(await linkGoogleCustomer(existing.id, identity, data.database), "google-otra-cuenta");
+  assert.equal(existing.googleSubject, null);
+  assert.equal(data.calls.created + data.calls.updated, 0);
+});
+
+test("repetir la misma vinculación es idempotente y no reemplaza otra identidad", async () => {
+  const existing = account({ googleSubject: identity.subject });
+  const data = store([existing]);
+  assert.equal(await linkGoogleCustomer(existing.id, identity, data.database), null);
+  assert.equal(await linkGoogleCustomer(existing.id, { ...identity, subject: "another-google" }, data.database), "cuenta-vinculada");
+  assert.equal(existing.googleSubject, identity.subject);
+  assert.equal(data.calls.created + data.calls.updated, 0);
+});
+
+test("solo una cuenta de cliente activa puede vincular Google desde su perfil", async () => {
+  for (const [overrides, error] of [[{ active: false }, "inactiva"], [{ role: "ADMIN" }, "admin"]] as const) {
+    const existing = account(overrides);
+    const data = store([existing]);
+    assert.equal(await linkGoogleCustomer(existing.id, identity, data.database), error);
+    assert.equal(data.calls.created + data.calls.updated, 0);
+  }
+  const data = store();
+  assert.equal(await linkGoogleCustomer("missing-customer", identity, data.database), "inactiva");
+  assert.equal(data.calls.created, 0);
 });

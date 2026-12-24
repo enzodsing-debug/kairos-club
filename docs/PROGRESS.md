@@ -89,3 +89,11 @@ El siguiente hito propuesto es Fase 2: perfiles de barberos, disponibilidad y so
 - Las cuentas existentes conservan su ID, datos y contraseña. Se verifican estado activo, rol y vínculo previo antes de modificar la cuenta; las altas simultáneas recuperan el mismo usuario. Un perfil faltante se completa para permitir acceso al dashboard.
 - El aviso de creación de cuenta y los enlaces legales se muestran en ambos accesos. Se conservan los controles de OAuth, correo verificado y configuración legal.
 - Verificación: 8 pruebas de alta, reingreso, vinculación, concurrencia, perfiles faltantes y rechazo de cuentas no elegibles aprobadas; TypeScript, lint y compilación de producción con Webpack aprobados. La aceptación personal en Google requiere una cuenta real elegida por su titular.
+
+## Vincular Google desde el perfil existente (23 de diciembre de 2026)
+
+- Editar perfil ofrece Vincular con Google o muestra que la cuenta ya está vinculada. El cliente conserva su ID, correo principal, contraseña, perfil, puntos, historial y reservas.
+- La operación requiere una sesión de cliente activa; el estado de OAuth queda ligado a ese mismo usuario y el callback comprueba que la sesión no cambió. No crea usuarios ni cambia de sesión al vincular.
+- Se permite elegir un Google con otro correo; no se marca el correo principal como verificado si difiere. Si el Google pertenece a otro socio, la operación se rechaza sin fusionar perfiles ni reemplazar identidades.
+- Se prueban la vinculación, el ingreso posterior al socio original, los conflictos, la idempotencia y la comprobación del estado y de la sesión. La elección y autorización de una cuenta Google real queda a cargo de su titular.
+- Verificación: 16 pruebas de Google aprobadas; TypeScript, lint y compilación de producción con Webpack aprobados.
