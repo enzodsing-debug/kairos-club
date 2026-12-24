@@ -48,13 +48,17 @@ h3 { font-size: 1rem; font-weight: 700; }
   .wordmark { width: 58px; height: 48px; border-radius: 0; }
 }
 .mobile-nav { display: none; }
-.mobile-menu { display: none; position: relative; }
-.mobile-menu-toggle { list-style: none; width: 44px; height: 42px; padding: 0; border: 1px solid #454c43; border-radius: 999px; display: grid; place-content: center; gap: 4px; cursor: pointer; background: rgba(255,255,255,.02); }
+.mobile-menu { display: none; }
+.mobile-menu-toggle { list-style: none; width: 44px; height: 42px; padding: 0; border: 1px solid rgba(213,255,64,.45); border-radius: 999px; display: grid; place-content: center; gap: 4px; cursor: pointer; background: rgba(255,255,255,.02); }
 .mobile-menu-toggle::-webkit-details-marker { display: none; }
-.mobile-menu-toggle span { display: block; width: 20px; height: 2px; border-radius: 999px; background: var(--paper); transition: opacity .2s ease, transform .2s ease; }
+.mobile-menu-toggle span { display: block; width: 20px; height: 2px; border-radius: 999px; background: var(--accent); transition: opacity .2s ease, transform .2s ease; }
 .mobile-menu[open] .mobile-menu-toggle { border-color: var(--accent); }
 .mobile-menu[open] .mobile-menu-toggle span:nth-child(2) { opacity: 0; }
-.mobile-menu-panel { display: none; position: fixed; top: 58px; right: 0; bottom: 0; z-index: 6; width: min(86vw, 340px); padding: 1rem .85rem calc(1.25rem + env(safe-area-inset-bottom)); overflow-y: auto; background: #181612; border-left: 1px solid var(--border); box-shadow: -16px 0 40px rgba(0,0,0,.35); }
+.mobile-menu[open] .mobile-menu-toggle span:first-child { transform: translateY(6px) rotate(45deg); }
+.mobile-menu[open] .mobile-menu-toggle span:last-child { transform: translateY(-6px) rotate(-45deg); }
+.mobile-menu-backdrop { display: none; }
+.mobile-menu[open] .mobile-menu-backdrop { display: block; position: absolute; top: 100%; left: 0; z-index: 5; width: 100%; height: calc(100vh - 58px); height: calc(100dvh - 58px); padding: 0; border: 0; background: rgba(0,0,0,.4); touch-action: none; }
+.mobile-menu-panel { display: none; position: absolute; top: 100%; left: 0; z-index: 6; width: min(86vw, 340px); height: calc(100vh - 58px); height: calc(100dvh - 58px); padding: 1rem .85rem calc(1.25rem + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; background: #181612; border-right: 1px solid var(--border); box-shadow: 16px 0 40px rgba(0,0,0,.35); }
 .mobile-menu[open] .mobile-menu-panel { display: grid; align-content: start; gap: .35rem; }
 .mobile-menu-heading { padding: .35rem .7rem .65rem; color: var(--muted); font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .mobile-menu-panel a { min-height: 50px; padding: .7rem; display: flex; align-items: center; gap: .75rem; color: var(--paper); border: 1px solid transparent; border-radius: .85rem; text-decoration: none; font-size: .98rem; }
@@ -349,21 +353,27 @@ h3 { font-size: 1rem; font-weight: 700; }
 @media (max-width: 750px) {
   body { padding-bottom: env(safe-area-inset-bottom); }
   .container { width: calc(100% - 2rem); }
-  .header-inner { min-height: 58px; gap: .5rem; }
+  .header-inner { min-height: 58px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; }
+  .header-inner > .wordmark { grid-column: 2; grid-row: 1; justify-self: center; }
   .desktop-nav { display: none; }
-  .mobile-menu { display: block; }
+  .mobile-menu { display: block; position: static; grid-column: 1; grid-row: 1; justify-self: start; }
   .featured-barber-grid { grid-template-columns: minmax(0, 1fr); }
   .account-link {
     display: inline-flex;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
     min-width: 0;
     min-height: 42px;
-    max-width: 9.25rem;
+    max-width: min(100%, 9.25rem);
     padding: .4rem .65rem;
     gap: .4rem;
     justify-content: center;
     flex: 0 0 auto;
   }
-  .account-link-copy { font-size: .76rem; }
+  .account-link-copy { min-width: 0; font-size: .76rem; }
+  .account-link-copy > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .account-link > svg { flex-shrink: 0; }
   .account-link-copy small { font-size: .62rem; }
   .mobile-nav { position: fixed; inset: auto 0 0; z-index: 5; display: block; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--border); background: #181612; padding: .45rem .35rem calc(.45rem + env(safe-area-inset-bottom)); }
   .mobile-nav::-webkit-scrollbar { display: none; }

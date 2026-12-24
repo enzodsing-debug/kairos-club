@@ -97,3 +97,10 @@ El siguiente hito propuesto es Fase 2: perfiles de barberos, disponibilidad y so
 - Se permite elegir un Google con otro correo; no se marca el correo principal como verificado si difiere. Si el Google pertenece a otro socio, la operación se rechaza sin fusionar perfiles ni reemplazar identidades.
 - Se prueban la vinculación, el ingreso posterior al socio original, los conflictos, la idempotencia y la comprobación del estado y de la sesión. La elección y autorización de una cuenta Google real queda a cargo de su titular.
 - Verificación: 16 pruebas de Google aprobadas; TypeScript, lint y compilación de producción con Webpack aprobados.
+
+## Encabezado móvil: menú izquierdo y logo centrado
+
+- El encabezado móvil ubica el menú verde a la izquierda, el logo centrado respecto de la pantalla y el perfil con puntos a la derecha. La grilla mantiene el centro del logo aunque los laterales tengan anchos diferentes.
+- El panel nace del borde izquierdo y conserva todas las secciones. Se cierra al navegar, al tocar fuera y con Escape. El menú pasa al encabezado para quedar visible desde el inicio.
+- Se conservan la navegación y distribución de computadora. Los nombres largos del perfil se acortan visualmente para mantener los tres controles dentro de pantallas angostas.
+- Verificación previa: TypeScript, lint y compilación de producción aprobados. Se revisa la disposición móvil y la apertura/cierre del panel en la web publicada.

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { CalendarDays, House, MapPin, Package, Scissors, Trophy, UserRound, UsersRound } from "lucide-react";
 import { currentUser } from "@/lib/session";
 import { getPointsSnapshot } from "@/lib/points";
+import { MobileMenu } from "@/components/mobile-menu";
 
 export function Wordmark() {
   return <Link href="/" className="wordmark" aria-label="Kairos Club, inicio">
@@ -27,6 +28,9 @@ export async function Shell({ children }: { children: React.ReactNode }) {
   return <>
     <a href="#contenido" className="skip">Saltar al contenido</a>
     <header className="header"><div className="container header-inner">
+      <MobileMenu>
+        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden /><span>{href === "/club" ? "Mi cuenta" : title}</span></Link>)}
+      </MobileMenu>
       <Wordmark />
       <nav className="desktop-nav" aria-label="Navegación principal">
         {links.slice(1, -1).map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={24} aria-hidden /><span>{title}</span></Link>)}
@@ -38,15 +42,6 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       <div className="footer-brand"><p>Kairos Barbería · Buenos Aires</p>{user?.role === "ADMIN" && <Link className="footer-admin-link" href="/admin">Cuenta administrativa</Link>}</div>
       <Link href="/instalar">Instalá la app</Link>
     </div></footer>
-    <details className="mobile-menu">
-      <summary className="mobile-menu-toggle" aria-label="Abrir menú" title="Abrir menú">
-        <span aria-hidden /><span aria-hidden /><span aria-hidden />
-      </summary>
-      <nav className="mobile-menu-panel" aria-label="Menú móvil">
-        <p className="mobile-menu-heading">Menú</p>
-        {links.map(({ href, title, icon: Icon }) => <Link href={href} key={href}><Icon size={20} aria-hidden /><span>{href === "/club" ? "Mi cuenta" : title}</span></Link>)}
-      </nav>
-    </details>
   </>;
 }
 
