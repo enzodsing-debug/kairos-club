@@ -105,8 +105,11 @@ export default async function Admin() {
       <p>{admin.demo ? "Cuenta de demostración · " : ""}Integración con Kairos Control sin configurar.</p>
     </PageHeading>
     <nav aria-label="Módulos" className="admin-nav"><Link href="/admin/turnos">Turnos</Link><Link href="/admin/puntos">KAIROS POINTS</Link><Link href="/admin/sorteo">Sorteo</Link><a href="#sucursales">Sucursales</a><a href="#barberos">Barberos</a><a href="#categorias">Categorías</a><a href="#servicios-admin">Servicios</a><a href="#ajustes">Ajustes</a></nav>
-    <div className="grid-three">{[[customers, "Clientes registrados"], [branches.length, "Sucursales"], [services.length, "Servicios"]].map(([count, label]) =>
-      <div className="panel stat" key={label}><strong>{count}</strong><span>{label}</span></div>)}</div>
+    <div className="grid-three">
+      <Link href="/admin/clientes" className="panel stat" aria-label={`Ver ${customers} clientes registrados`}><strong>{customers}</strong><span>Clientes registrados →</span></Link>
+      {[[branches.length, "Sucursales"], [services.length, "Servicios"]].map(([count, label]) =>
+        <div className="panel stat" key={label}><strong>{count}</strong><span>{label}</span></div>)}
+    </div>
     <section id="sucursales" className="catalog-group"><h2>Sucursales</h2>
       <details className="panel disclosure"><summary>Nueva sucursal</summary><BranchForm /></details>
       {branches.map((branch) => <details className="panel disclosure" key={branch.id}>
