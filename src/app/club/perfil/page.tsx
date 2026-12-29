@@ -18,6 +18,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     "google-otra-cuenta": "Esa cuenta Google ya está vinculada a otro perfil de Kairos Club. Elegí otra cuenta de Google.",
     "cuenta-vinculada": "Este perfil ya tiene otra cuenta de Google vinculada.",
     "no-configurado": "La vinculación con Google todavía no está disponible.",
+    "completar-apellido": "Google no nos compartió tu apellido. Completalo y guardá tu perfil para que tu nombre figure correctamente.",
     error: "No pudimos vincular Google. Intentá nuevamente.",
   };
   const [branches, barbers] = await Promise.all([branchOptions(), db.barber.findMany({ where: { active: true, branch: { active: true } }, include: { branch: { select: { name: true } } }, orderBy: { name: "asc" } })]);
