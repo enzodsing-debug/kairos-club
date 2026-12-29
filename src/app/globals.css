@@ -282,6 +282,7 @@ h3 { font-size: 1rem; font-weight: 700; }
 .service-history-summary strong { color: var(--accent); font: 700 2rem/1 var(--display); }
 .service-history-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .service-history-row p { margin: .25rem 0 0; color: var(--muted); }
+.service-history-row .service-history-points { color: var(--accent); font-weight: 700; }
 .service-history-row time { color: var(--muted); text-transform: capitalize; white-space: nowrap; }
 .ranking-live { display: inline-flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .9rem; }
 .ranking-live span { width: .55rem; height: .55rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 .25rem rgba(213,255,64,.12); }
