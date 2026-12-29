@@ -17,7 +17,7 @@ export default async function Club() {
   const { id, createdAt, profile, email, emailVerifiedAt, demo, memberSyncState } = await requireCustomer();
   const [bookings, serviceHistory, pointsSummary, memberPosition] = await Promise.all([
     db.booking.findMany({ where: { userId: id }, include: { branch: true, barber: true }, orderBy: [{ localDate: "desc" }, { startMinutes: "desc" }], take: 20 }),
-    db.serviceHistory.findMany({ where: { userId: id }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] }),
+    db.serviceHistory.findMany({ where: { userId: id }, include: { pointsLedger: { select: { pointsDelta: true } } }, orderBy: [{ performedAt: "desc" }, { createdAt: "desc" }] }),
     db.pointsLedger.aggregate({ where: { userId: id }, _sum: { pointsDelta: true } }),
     db.user.count({ where: { role: "CUSTOMER", createdAt: { lte: createdAt } } })
   ]);
@@ -52,7 +52,7 @@ export default async function Club() {
         {(booking.status === "CONFIRMED" || booking.status === "PENDING_PAYMENT") && booking.localDate >= dateAtUtc(localToday())! && <form action={cancelBooking}><input type="hidden" name="id" value={booking.id} /><button className="button outline" type="submit">Cancelar</button></form>}
       </article>)}
     </section>
-    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, transactionNumber: record.transactionNumber, serviceName: record.serviceName, kind: record.kind, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10), performedTime: record.performedTime, paymentMethod: record.paymentMethod }))} />
+    <ServiceHistory records={serviceHistory.map((record) => ({ id: record.id, transactionNumber: record.transactionNumber, serviceName: record.serviceName, kind: record.kind, quantity: record.quantity, branchName: record.branchName, barberName: record.barberName, performedAt: record.performedAt.toISOString().slice(0, 10), performedTime: record.performedTime, paymentMethod: record.paymentMethod, pointsEarned: record.pointsLedger?.pointsDelta ?? null }))} />
     {!emailVerifiedAt && mailConfig() && <ActionForm className="panel" action={requestVerification} submit="Reenviar enlace">
       <p>Revisá tu bandeja para verificar tu email.</p><input type="hidden" name="email" value={email} />
     </ActionForm>}
