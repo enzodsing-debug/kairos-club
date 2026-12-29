@@ -15,8 +15,12 @@ function redirectTo(path: string, request: Request) {
 }
 
 function splitName(profile: { given_name?: string; family_name?: string; name?: string }) {
-  const firstName = profile.given_name?.trim() || profile.name?.trim()?.split(/\s+/)[0] || "Usuario";
-  const lastName = profile.family_name?.trim() || profile.name?.trim()?.split(/\s+/).slice(1).join(" ") || "Kairos";
+  const fullName = profile.name?.trim().replace(/\s+/g, " ") ?? "";
+  const firstName = profile.given_name?.trim() || fullName.split(" ")[0] || "Usuario";
+  let lastName = profile.family_name?.trim() ?? "";
+  if (!lastName && fullName.toLocaleLowerCase("es").startsWith(`${firstName.toLocaleLowerCase("es")} `)) {
+    lastName = fullName.slice(firstName.length).trim();
+  }
   return { firstName, lastName };
 }
 
@@ -55,5 +59,6 @@ export async function GET(request: Request) {
   await endSession();
   if (!await startSession(user.id)) return redirectTo("/ingresar?google=error", request);
   if (user.memberSyncState !== "SYNCED") await syncMember(user.id);
+  if (!user.profile?.lastName?.trim()) return redirectTo("/club/perfil?google=completar-apellido", request);
   return redirectTo("/club", request);
 }
