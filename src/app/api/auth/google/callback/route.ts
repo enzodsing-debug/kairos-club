@@ -58,7 +58,7 @@ export async function GET(request: Request) {
   if (user.role !== "CUSTOMER" || !user.active) return redirectTo("/ingresar?google=error", request);
   await endSession();
   if (!await startSession(user.id)) return redirectTo("/ingresar?google=error", request);
-  if (user.memberSyncState !== "SYNCED") await syncMember(user.id);
   if (!user.profile?.lastName?.trim()) return redirectTo("/club/perfil?google=completar-apellido", request);
+  if (user.memberSyncState !== "SYNCED") await syncMember(user.id);
   return redirectTo("/club", request);
 }
